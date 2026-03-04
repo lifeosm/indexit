@@ -29,7 +29,7 @@ type browser struct {
 	full                                           *sample
 	ctx                                            context.Context
 	workers                                        sync.WaitGroup
-	d                                              document
+	scan                                           sampleScan
 	f                                              filters
 	metrics, visible                               []*metric
 	page                                           []sample
@@ -41,13 +41,13 @@ type browser struct {
 	err                                            error
 }
 
-func browse(c *cobra.Command, d document, f filters, demo bool, o output) error {
+func browse(c *cobra.Command, scan sampleScan, f filters, demo bool, o output) error {
 	ctx, cancel := context.WithCancel(c.Context())
 	target := terminal.Clean(o.dir)
 	if target == "" {
 		target = "stdout"
 	}
-	b := &browser{ctx: ctx, d: d, f: f, demo: demo, target: o.format + " → " + target, marked: metricSet{}}
+	b := &browser{ctx: ctx, scan: scan, f: f, demo: demo, target: o.format + " → " + target, marked: metricSet{}}
 	_, err := tea.NewProgram(b, tea.WithContext(ctx), tea.WithOutput(c.ErrOrStderr()), tea.WithoutSignalHandler()).Run()
 	cancel()
 	b.workers.Wait()
@@ -62,7 +62,7 @@ func browse(c *cobra.Command, d document, f filters, demo bool, o output) error 
 	} else if len(b.export) == 0 {
 		return nil
 	}
-	return o.export(c.Context(), d, c.OutOrStdout(), f, b.export)
+	return o.export(c.Context(), scan, c.OutOrStdout(), f, b.export)
 }
 
 func pulse(since time.Time) tea.Cmd {
@@ -80,7 +80,7 @@ func (b *browser) run(load func() loaded) tea.Cmd {
 func (b *browser) Init() tea.Cmd {
 	return b.run(func() loaded {
 		cat := catalog{}
-		err := b.d.scan(b.ctx, b.f, func(s sample) error {
+		err := b.scan(b.ctx, b.f, func(s sample) error {
 			m, err := cat.add(s)
 			if err != nil {
 				return err
@@ -94,13 +94,9 @@ func (b *browser) Init() tea.Cmd {
 	})
 }
 
-// Avoid retaining device strings, workout trees and heartbeat series for every preview.
-// The user can always fetch the full row from this same open document.
+// Keep only the fields needed by the list. Load attributes when opening a sample.
 func compact(s sample) sample {
 	value := s.Value
-	if s.Family == "correlation" {
-		value = s.reading()
-	}
 	if len(value) > 512 {
 		value = strings.ToValidUTF8(value[:512], "") + "…"
 	}
@@ -111,12 +107,12 @@ func (b *browser) read() tea.Cmd {
 	id := b.page[b.index].ID
 	return b.run(func() loaded {
 		var result loaded
-		result.err = b.d.scan(b.ctx, filters{id: id}, func(s sample) error { result.full = &s; return nil })
+		result.err = b.scan(b.ctx, filters{id: id}, func(s sample) error { result.full = &s; return nil })
 		return result
 	})
 }
 
-// Later pages are read on demand so a multi-year export needs no sample database.
+// Read later pages on demand to keep memory bounded.
 func (b *browser) turn(start int) tea.Cmd {
 	m := b.visible[b.pos]
 	if start < 0 || start >= m.Count {
@@ -132,7 +128,7 @@ func (b *browser) turn(start int) tea.Cmd {
 		result := loaded{start: start}
 		done := errors.New("page complete")
 		n := 0
-		err := b.d.scan(b.ctx, b.f, func(s sample) error {
+		err := b.scan(b.ctx, b.f, func(s sample) error {
 			if s.Type != m.Type {
 				return nil
 			}
@@ -146,10 +142,10 @@ func (b *browser) turn(start int) tea.Cmd {
 			return nil
 		})
 		if errors.Is(err, done) {
-			err = b.d.unchanged()
+			err = nil
 		}
 		if err == nil && len(result.page) == 0 {
-			err = errors.New("the Health export changed, reopen the snapshot")
+			err = errors.New("samples changed, reopen the Health browser")
 		}
 		result.err = err
 		return result

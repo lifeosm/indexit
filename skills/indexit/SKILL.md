@@ -232,16 +232,16 @@ against the app. Do not send recordings to a service without permission.
 
 ## Apple Health
 
-Check `indexit apple health --help` before using these commands. `--demo` uses fictional data. `--source` reads an export. `--synced` reads samples already received from Octopus.
+Check `indexit apple health --help` before using these commands. `--demo` uses fictional data. The Health commands read samples already received from Octopus by default.
 
 ```sh
 indexit apple health metrics --demo
 indexit apple health tree --demo -L 1
 indexit apple health show --demo --id h1 -f markdown
 indexit apple health list --demo --metric HeartRate --limit 5
-indexit apple health list --synced --metric BodyMass --limit 5
-indexit apple health export --synced --metric SleepAnalysis -f markdown
-indexit tui apple health --synced
+indexit apple health list --metric BodyMass --limit 5
+indexit apple health export --metric SleepAnalysis -f markdown
+indexit tui apple health
 ```
 
 For a new pairing, guide the user to **Apple → Apple Health → Show pairing QR** in the local indexit dashboard, then have them scan the QR in Octopus. The terminal alternative is `indexit apple health receive --listen IP:17844 --pair`. Keep invitations, Health samples and exports private. Choose only the metrics the user requests. Use `indexit apple health pairs` to verify pairings without printing any measurements. The user can revoke access with `indexit apple health revoke STREAM`.

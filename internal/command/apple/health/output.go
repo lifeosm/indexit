@@ -15,7 +15,7 @@ import (
 )
 
 type output struct {
-	synced      bool
+	demo        bool
 	format, dir string
 	front       bool
 }
@@ -98,18 +98,12 @@ func (s sample) text() string {
 		b.WriteString(" → " + s.End)
 	}
 	b.WriteString("\n")
-	for _, v := range []struct{ label, value string }{{"Source", s.Origin}, {"Version", s.Version}, {"Created", s.Created}, {"Device", s.Device}} {
-		if v.value != "" {
-			fmt.Fprintf(&b, "%s  %s\n", v.label, terminal.Clean(v.value))
-		}
+	if s.Origin != "" {
+		fmt.Fprintf(&b, "Source  %s\n", terminal.Clean(s.Origin))
 	}
 	if len(s.Extra) > 0 {
 		a, _ := json.MarshalIndent(s.Extra, "", "  ")
 		fmt.Fprintf(&b, "Attributes\n%s\n", a)
-	}
-	if len(s.Details) > 0 {
-		a, _ := json.MarshalIndent(s.Details, "", "  ")
-		fmt.Fprintf(&b, "Details\n%s\n", a)
 	}
 	return b.String()
 }
@@ -130,9 +124,9 @@ func (o output) header(w io.Writer, s sample, oneType, oneRow bool) error {
 				extra += "id: " + export.YAMLQuote(s.ID) + "\nstart: " + export.YAMLQuote(s.Start) + "\n"
 			}
 		}
-		source, order := "Apple Health", "xml"
-		if o.synced {
-			source, order = "Octopus", "stream-and-sample"
+		source, order := "Octopus", "stream-and-sample"
+		if o.demo {
+			source, order = "Demo", "demo"
 		}
 		if _, err := fmt.Fprintf(w, "---\nsource: %s\n%sorder: %s\n---\n\n", export.YAMLQuote(source), extra, export.YAMLQuote(order)); err != nil {
 			return err
@@ -154,16 +148,12 @@ func (o output) row(w io.Writer, s sample) error {
 	case "tsv":
 		_, err = fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", s.ID, terminal.Clean(s.Metric), terminal.Clean(s.Start), terminal.Clean(s.Value), terminal.Clean(s.Unit), terminal.Clean(s.Origin), terminal.Clean(s.End), terminal.Clean(s.Type))
 	case "markdown":
-		var info []string
+		var info string
 		if len(s.Extra) > 0 {
 			raw, _ := json.Marshal(s.Extra)
-			info = append(info, string(raw))
+			info = string(raw)
 		}
-		if len(s.Details) > 0 {
-			raw, _ := json.Marshal(s.Details)
-			info = append(info, string(raw))
-		}
-		_, err = fmt.Fprintf(w, "| %s | %s | %s | %s | %s | %s | %s | %s |\n", s.ID, cell(s.Metric), cell(s.Start), cell(s.End), cell(s.reading()), cell(s.Origin), cell(s.Type), cell(strings.Join(info, " · ")))
+		_, err = fmt.Fprintf(w, "| %s | %s | %s | %s | %s | %s | %s | %s |\n", s.ID, cell(s.Metric), cell(s.Start), cell(s.End), cell(s.reading()), cell(s.Origin), cell(s.Type), cell(info))
 	case "text":
 		_, err = fmt.Fprintln(w, terminal.Safe(w, s.text()))
 	}
@@ -172,7 +162,7 @@ func (o output) row(w io.Writer, s sample) error {
 
 type metricSet map[string]bool
 
-func (o output) export(ctx context.Context, d document, w io.Writer, f filters, selected metricSet) error {
+func (o output) export(ctx context.Context, scan sampleScan, w io.Writer, f filters, selected metricSet) error {
 	first := true
 	files := map[string]string{}
 	var stage string
@@ -186,7 +176,7 @@ func (o output) export(ctx context.Context, d document, w io.Writer, f filters, 
 			_ = os.RemoveAll(stage)
 		}
 	}()
-	err := d.scan(ctx, f, func(s sample) error {
+	err := scan(ctx, f, func(s sample) error {
 		if len(selected) > 0 && !selected[s.Type] {
 			return nil
 		}

@@ -161,7 +161,7 @@ func (b *browser) render() string {
 		title += " / DEMO"
 	}
 	if b.busy {
-		return rose.Render(title) + "\n\n" + mint.Render(fmt.Sprintf(" Reading snapshot · %ds", int(time.Since(b.since).Seconds()))) + dim.Render("   q cancel")
+		return rose.Render(title) + "\n\n" + mint.Render(fmt.Sprintf(" Reading samples · %ds", int(time.Since(b.since).Seconds()))) + dim.Render("   q cancel")
 	}
 	heading := rose.Render(title) + dim.Render("    "+b.target)
 	pos, n := b.pos, len(b.visible)
@@ -175,6 +175,9 @@ func (b *browser) render() string {
 		}
 	}
 	filter := " / Search metrics"
+	if len(b.metrics) == 0 && !b.demo {
+		filter = " No samples yet · Pair and sync Octopus"
+	}
 	if b.query != "" || b.searching {
 		filter = " / " + b.query
 	}
@@ -195,7 +198,7 @@ func (b *browser) render() string {
 		pos, n = b.index, len(b.page)
 		m := b.visible[b.pos]
 		tabs = mint.Render(fmt.Sprintf(" %s  ·  %d–%d / %d", terminal.Clean(m.Name), b.offset+1, b.offset+n, m.Count))
-		filter = " XML order   [ previous    ] next"
+		filter = " [ previous    ] next"
 		status = ""
 		help = " ↵ details   [ ] page   esc metrics   e export one sample   q quit"
 		if w < 66 {

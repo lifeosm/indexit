@@ -252,6 +252,9 @@ func (s Store) Scan(emit func(stream string, c Change) error) error {
 			}
 			return nil
 		})
+		if errors.Is(err, os.ErrNotExist) && position.stream == "" {
+			return nil
+		}
 		if err != nil {
 			return err
 		}

@@ -23,6 +23,8 @@ closedAt: null
 
 # apple: browse and export Apple Health
 
+The Apple Health archive import was dropped from the release scope. See [[IDX-22]] for collecting, browsing and exporting measurements from Octopus.
+
 ## Motivation
 
 I want to inspect a measurement from one device and share only the relevant metric. The exported rows must retain enough context to check their values against the iPhone export.

@@ -23,7 +23,7 @@ Take a few notes, tasks, recordings or measurements into another tool without sh
 - Find a note by account, folder or title in Notes on macOS and save it as Markdown with its original dates. [[IDX-16]]
 - Pick a list in Reminders on macOS and export open tasks with their notes and due dates. [[IDX-17]]
 - Copy available Voice Memos audio from a supported Mac library or a Finder export to a folder for transcription. [[IDX-18]]
-- Open a Health export from iPhone and select measurements by metric, source and date. [[IDX-19]]
+- Sync selected Health metrics from Octopus and filter them by metric, source and date. [[IDX-22]]
 
 **Done when** you can export a note and a reminder to Markdown, hand a recording to a transcription app and trace an exported measurement to its source, time and unit.
 
@@ -35,3 +35,4 @@ Delivery starts with v0.5.0.
 - [x] [[IDX-17]] — apple: browse and export Reminders
 - [x] [[IDX-18]] — apple: browse and export Voice Memos
 - [ ] [[IDX-19]] — apple: browse and export Apple Health
+- [ ] [[IDX-22]] — apple: sync selected Health history from Octopus

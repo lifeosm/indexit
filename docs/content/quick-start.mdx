@@ -1,6 +1,6 @@
 ---
 title: Quick start
-description: Try Apple Notes, Reminders and Voice Memos offline or connect Telegram and explore your first conversation.
+description: Try Apple Notes, Reminders, Voice Memos and Health with fictional data, or connect Telegram and explore your first conversation.
 ---
 
 import { AgentSetup } from '../components/agent-setup'
@@ -8,7 +8,7 @@ import { siteUrl } from '../site.mjs'
 
 # Your first useful result
 
-Start with [installation](#1-install-indexit) to try Apple Notes, Reminders or Voice Memos without an account. To explore Telegram, you’ll need a Telegram account and your own API credentials.
+Start with [installation](#1-install-indexit) to try Apple Notes, Reminders, Voice Memos or Health without an account. To explore Telegram, you’ll need a Telegram account and your own API credentials.
 
 ## Start with your agent
 
@@ -112,6 +112,15 @@ indexit apple memos show --demo --id m1
 Recording `m1` lasts 8 minutes and 12.5 seconds. The demo contains metadata only. See [Apple Voice Memos](/guide/apple/memos/) to copy audio from a Mac library or a folder of recordings for transcription.
 
 The next two steps are for Telegram.
+
+## Try Apple Health
+
+```sh
+indexit apple health metrics --demo
+```
+
+The demo shows fictional body mass, heart rate and sleep stages. Follow the [Apple Health guide](/guide/apple/health/) to pair Octopus with the local indexit dashboard and sync measurements from your iPhone.
+
 
 ## 2. Add your Telegram credentials
 

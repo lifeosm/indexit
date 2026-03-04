@@ -17,11 +17,6 @@ is proven or moved into an issue; a release adds the checks it leaves open
   reconnect, and verify that no duplicate appears. Revoke the pairing and
   verify that further submissions are rejected. Reproduce failures with
   synthetic records and keep personal values out of logs and issues.
-- [ ] **Before the first release that ships Apple Health**, compare a real iPhone
-  export read as ZIP and as extracted XML ([IDX-19](issues/IDX-19.md)). Match catalog counts and check
-  one familiar measurement, unit, source, timestamp and Markdown output.
-  Reproduce any mismatch with synthetic data and fix the reader before
-  release. Keep personal exports private.
 - [ ] **When an edited Voice Memo is available**, compare the same recording
   copied by indexit and dragged from Voice Memos to Finder
   ([IDX-18](issues/IDX-18.md)). Check the duration and listen at the cut

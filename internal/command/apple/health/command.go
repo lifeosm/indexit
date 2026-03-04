@@ -1,4 +1,4 @@
-// Package health reads Apple Health XML snapshots without accessing HealthKit.
+// Package health receives, browses and exports Apple Health samples from Octopus.
 package health
 
 import (
@@ -18,10 +18,10 @@ import (
 )
 
 func New() *cobra.Command {
-	c := &cobra.Command{Use: "health", Short: "Browse Apple Health archives and Octopus sync"}
+	c := &cobra.Command{Use: "health", Short: "Sync and browse Apple Health data from Octopus"}
 	c.AddCommand(command("metrics", "List metric types, sources, units, counts and days"),
 		command("tree", "Show families and metric types"), command("list", "Stream samples for fx or fzf"),
-		command("show", "Read one sample by snapshot ID"), command("export", "Write samples to stdout or one file per metric"))
+		command("show", "Read one sample by ID"), command("export", "Write samples to stdout or one file per metric"))
 	pairs, revoke := pairingCommands()
 	c.AddCommand(receive(), pairs, revoke)
 	return c
@@ -37,26 +37,24 @@ func command(name, short string) *cobra.Command {
 	c := &cobra.Command{Use: name, Short: short, Args: cobra.NoArgs}
 	var f filters
 	var o output
-	var src string
 	var demo, ids, synced bool
 	var depth int
 	p := c.Flags()
-	p.StringVar(&src, "source", "", "iPhone Health export ZIP, XML file or extracted directory")
-	p.BoolVar(&demo, "demo", false, "use the built-in fictional Health export")
-	p.BoolVar(&synced, "synced", false, "read samples synced from Octopus")
-	c.MarkFlagsMutuallyExclusive("source", "demo", "synced")
+	p.BoolVar(&demo, "demo", false, "use fictional Health samples")
+	p.BoolVar(&synced, "synced", false, "read samples synced from Octopus (default)")
+	c.MarkFlagsMutuallyExclusive("demo", "synced")
 	if name != "show" {
 		p.StringVar(&f.metric, "metric", "", "metric name (e.g. HeartRate) or full type identifier")
 		p.StringVar(&f.family, "family", "", strings.Join(families, ", "))
 		p.StringVar(&f.query, "query", "", "case-insensitive substring of the type identifier")
 		p.StringVar(&f.unit, "unit", "", "exact original unit")
-		p.StringVar(&f.origin, "origin", "", "exact sourceName, e.g. Apple Watch")
+		p.StringVar(&f.origin, "origin", "", "exact source from the received sample")
 		p.StringVar(&f.from, "from", "", "first start day YYYY-MM-DD as recorded, inclusive")
 		p.StringVar(&f.to, "to", "", "last start day YYYY-MM-DD as recorded, inclusive")
 		p.IntVar(&f.limit, "limit", 0, "first N matching samples in source order, before grouping (0 for all)")
 	}
 	if name == "show" || name == "list" || name == "export" {
-		p.StringVar(&f.id, "id", "", "one snapshot row ID, e.g. h1")
+		p.StringVar(&f.id, "id", "", "one sample ID from list output")
 	}
 	formats := []string{"jsonl", "tsv"}
 	switch name {
@@ -77,9 +75,6 @@ func command(name, short string) *cobra.Command {
 	c.RunE = func(c *cobra.Command, _ []string) error {
 		if err := selection.Validate(c); err != nil {
 			return err
-		}
-		if !demo && !synced && src == "" {
-			return usage("on iPhone open Health → profile → Export All Health Data, then pass --source FILE.zip or use --synced / --demo")
 		}
 		if name == "show" && f.id == "" {
 			return usage("show requires --id")
@@ -108,35 +103,28 @@ func command(name, short string) *cobra.Command {
 			return errors.New("TUI needs a terminal on stdin and stderr")
 		}
 		ctx, w := c.Context(), c.OutOrStdout()
-		var d document
-		var err error
-		if synced {
-			o.synced = true
-			store, e := healthStore()
-			if e != nil {
-				return e
+		scan := sampleScan(scanDemo)
+		if !demo {
+			store, err := healthStore()
+			if err != nil {
+				return err
 			}
-			d.scanStore = func(ctx context.Context, f filters, visit func(sample) error) error {
+			scan = func(ctx context.Context, f filters, visit func(sample) error) error {
 				return scanSynced(ctx, store, f, visit)
 			}
-		} else {
-			d, err = resolve(ctx, src, demo)
 		}
-		if err != nil {
-			return err
-		}
-		defer d.close()
+		o.demo = demo
 		switch name {
 		case "tree", "metrics":
 			cat := catalog{}
-			if err = d.scan(ctx, f, func(s sample) error { _, e := cat.add(s); return e }); err != nil {
+			if err := scan(ctx, f, func(s sample) error { _, e := cat.add(s); return e }); err != nil {
 				return err
 			}
 			return cat.write(w, o.format, name == "tree", ids, depth)
 		case "health":
-			return browse(c, d, f, demo, o)
+			return browse(c, scan, f, demo, o)
 		default:
-			return o.export(ctx, d, w, f, nil)
+			return o.export(ctx, scan, w, f, nil)
 		}
 	}
 	return c

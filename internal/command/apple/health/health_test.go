@@ -1,19 +1,20 @@
 package health
 
 import (
-	"archive/zip"
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/require"
+
+	"go.octolab.org/toolset/indexit/internal/command/apple/health/internal/syncstore"
 )
 
 func run(t *testing.T, args ...string) (string, error) {
@@ -35,146 +36,86 @@ func ok(t *testing.T, args ...string) string {
 	return out
 }
 
-func fixture(t *testing.T, content string) string {
-	t.Helper()
-	name := filepath.Join(t.TempDir(), "экспорт.xml")
-	require.NoError(t, os.WriteFile(name, []byte(content), 0600))
-	return name
-}
-
-func archive(t *testing.T, members map[string]string) string {
-	t.Helper()
-	name := filepath.Join(t.TempDir(), "health.ZIP")
-	f, err := os.Create(name)
+func TestOctopusCommands(t *testing.T) {
+	config := t.TempDir()
+	t.Setenv("HOME", config)
+	t.Setenv("XDG_CONFIG_HOME", config)
+	t.Setenv("APPDATA", config)
+	store, err := healthStore()
 	require.NoError(t, err)
-	z := zip.NewWriter(f)
-	for k, v := range members {
-		w, e := z.CreateHeader(&zip.FileHeader{Name: k, Method: zip.Store})
-		require.NoError(t, e)
-		_, e = io.WriteString(w, v)
-		require.NoError(t, e)
+	require.Empty(t, ok(t, "list"))
+	stream, token, err := store.Pair()
+	require.NoError(t, err)
+	version := syncstore.Version
+	const sampleID = "00000000-0000-4000-8000-000000000001"
+	batch := syncstore.Batch{
+		Version: &version, Stream: stream, Seq: 1, ID: "00000000-0000-4000-8000-000000000002",
+		Changes: []syncstore.Change{{
+			Op: "put", Type: "bodyMass", ID: sampleID, Start: "2026-06-03T07:00:00+03:00",
+			End: "2026-06-03T07:00:00+03:00", Zone: "Europe/Moscow", Source: "scale-1",
+			Unit: "kg", Value: json.RawMessage("71.402"),
+		}},
 	}
-	require.NoError(t, z.Close())
-	require.NoError(t, f.Close())
-	return name
-}
+	payload, err := json.Marshal(batch)
+	require.NoError(t, err)
+	_, err = store.Apply(token, payload, batch)
+	require.NoError(t, err)
 
-func TestInputAndIDs(t *testing.T) {
-	xml := fixture(t, example)
-	zipName := archive(t, map[string]string{
-		"apple_health_export/экспорт.xml":          example,
-		"apple_health_export/экспорт_cda.xml":      "<ClinicalDocument/>",
-		"apple_health_export/workout-routes/1.gpx": "<gpx/>",
-		"misc.xml":         "<plist/>",
-		"__MACOSX/foo.xml": example,
-	})
-	demo := ok(t, "list", "--demo")
-	require.Equal(t, 28, strings.Count(demo, "\n"))
-	for _, path := range []string{xml, filepath.Dir(xml), zipName} {
-		require.Equal(t, demo, ok(t, "list", "--source", path))
-		require.Equal(t, strings.Split(demo, "\n")[25]+"\n", ok(t, "show", "--source", path, "--id", "h26", "-f", "jsonl"))
-	}
-	require.NoError(t, os.WriteFile(filepath.Join(filepath.Dir(xml), "another.xml"), []byte(example), 0600))
-	_, err := run(t, "list", "--source", filepath.Dir(xml))
-	require.ErrorContains(t, err, "multiple")
-	for _, src := range []string{archive(t, map[string]string{"1.xml": example, "2.xml": example}), fixture(t, "<ClinicalDocument/>"), fixture(t, example+"<HealthData/>"), fixture(t, "<HealthData><Record/></HealthData>")} {
-		_, err = run(t, "metrics", "--source", src)
-		require.Error(t, err)
-	}
-}
+	list := ok(t, "list", "--metric", "BodyMass", "--origin", "scale-1", "--from", "2026-06-03", "--to", "2026-06-03")
+	require.Equal(t, list, ok(t, "list", "--synced"))
+	var row sample
+	require.NoError(t, json.Unmarshal([]byte(list), &row))
+	require.Equal(t, stream+"/"+sampleID, row.ID)
+	require.Equal(t, "71.402", row.Value)
+	require.Equal(t, "kg", row.Unit)
+	require.Equal(t, "Europe/Moscow", row.Extra["time_zone"])
+	require.Empty(t, ok(t, "list", "--to", "2026-06-02"))
+	require.Contains(t, ok(t, "metrics"), `"count":1`)
+	require.Contains(t, ok(t, "tree", "-L", "1"), "quantity · 1")
+	show := ok(t, "show", "--id", row.ID, "-f", "markdown")
+	require.Contains(t, show, `source: "Octopus"`)
+	require.Contains(t, show, "2026-06-03T07:00:00+03:00")
+	require.Contains(t, ok(t, "show", "--id", row.ID, "-f", "tsv"), "\t71.402\tkg\tscale-1\t")
 
-func TestFamiliesAndFilters(t *testing.T) {
-	tree := ok(t, "tree", "--demo", "--ids")
-	require.Contains(t, tree, "quantity · 21")
-	require.Contains(t, tree, "HKCategoryTypeIdentifierSleepAnalysis")
-	require.NotContains(t, tree, "Systolic")
-	require.NotContains(t, ok(t, "tree", "--demo", "-L", "1"), "BodyMass")
-	require.Equal(t, 5, strings.Count(ok(t, "tree", "--demo", "-L", "1", "-f", "jsonl"), "\n"))
-	require.Equal(t, 8, strings.Count(ok(t, "metrics", "--demo"), "\n"))
-	require.Contains(t, ok(t, "metrics", "--demo", "--query", "body", "-f", "tsv"), "HKQuantityTypeIdentifierBodyMass\tBodyMass\tquantity\t2\t2026-06-01\t2026-06-02\tkg, lb")
-	require.Contains(t, ok(t, "list", "--demo", "--family", "category", "--from", "2026-06-02", "--to", "2026-06-02"), "AsleepCore")
-	require.Contains(t, ok(t, "list", "--demo", "--metric", "HKQuantityTypeIdentifierStepCount", "--origin", "Phone", "--limit", "1", "-f", "tsv"), "h14\tStepCount")
-	require.Contains(t, ok(t, "list", "--demo", "--metric", "bodymass", "--unit", "kg"), `"value":"68.20"`)
-	require.Contains(t, ok(t, "show", "--demo", "--id", "h27"), "WorkoutStatistics")
-	require.Contains(t, ok(t, "show", "--demo", "--id", "h28"), "appleStandHoursGoal")
-	require.Contains(t, ok(t, "show", "--demo", "--id", "h26"), "118 mmHg")
-	require.Empty(t, ok(t, "metrics", "--demo", "--family", "other"))
-	for _, args := range []string{"show --demo", "list", "list --demo --source nope", "list --demo --from 2026-02-29", "list --demo --from 2026-03-03 --to 2026-01-01", "show --demo --id absent", "export --demo --limit -1", "export --demo --id=", "export --demo --output=", "export --demo --metric=", "metrics --demo --family unknown", "tree --demo -L 3"} {
-		out, e := run(t, strings.Fields(args)...)
-		require.Error(t, e, args)
-		require.Empty(t, out)
-	}
-}
-
-const custom = `<Record type="FutureType" startDate="2026-06-03 00:01:00 +1200" value="01.10" device="Watch" sourceName="A|B&#10;![](&lt;x&gt;)"><MetadataEntry key="dup" value="1"/><MetadataEntry key="dup" value="2"/></Record>`
-
-func TestDataAndOutput(t *testing.T) {
-	src := fixture(t, `<HealthData><Me secret="private"/><ClinicalRecord type="private"/>`+custom+`<ActivitySummary dateComponents="2026-06-04"/>`+custom+`</HealthData>`)
-	rows := ok(t, "list", "--source", src, "--family", "other", "--from", "2026-06-03", "--to", "2026-06-03")
-	require.NotContains(t, rows, "private")
-	require.Contains(t, rows, `"id":"h3"`)
-	require.Contains(t, rows, "+1200")
-	require.Equal(t, 4, strings.Count(rows, "MetadataEntry"))
-	require.Equal(t, 2, strings.Count(ok(t, "list", "--source", src, "--metric", "FutureType", "-f", "tsv"), "\n"))
 	dir := t.TempDir()
-	require.Empty(t, ok(t, "export", "--source", src, "-o", dir))
-	files, err := filepath.Glob(filepath.Join(dir, "FutureType*.md"))
+	require.Empty(t, ok(t, "export", "-o", dir))
+	files, err := filepath.Glob(filepath.Join(dir, "BodyMass*.md"))
 	require.NoError(t, err)
 	require.Len(t, files, 1)
 	stat, err := os.Stat(files[0])
 	require.NoError(t, err)
 	require.Equal(t, os.FileMode(0600), stat.Mode().Perm())
-	md, err := os.ReadFile(files[0])
-	require.NoError(t, err)
-	require.Equal(t, 1, strings.Count(string(md), "# Apple Health"))
-	require.Contains(t, string(md), "A&#124;B")
-	require.NotContains(t, string(md), "![]")
-	require.Contains(t, string(md), "| h3 |")
-	require.NotContains(t, ok(t, "export", "--demo", "--frontmatter=false", "-f", "markdown"), "source: ")
-	_, err = run(t, "export", "--source", src, "-o", dir)
+	_, err = run(t, "export", "-o", dir)
 	require.ErrorContains(t, err, "overwrite")
-	after, err := os.ReadFile(files[0])
-	require.NoError(t, err)
-	require.Equal(t, md, after)
-	require.Empty(t, ok(t, "export", "--source", src, "-o", dir, "-f", "jsonl"))
-	files, err = filepath.Glob(filepath.Join(dir, "FutureType*.jsonl"))
-	require.NoError(t, err)
-	require.Len(t, files, 1)
-	raw, err := os.ReadFile(files[0])
-	require.NoError(t, err)
-	require.Equal(t, rows, string(raw))
+	require.NotContains(t, ok(t, "export", "-f", "markdown", "--frontmatter=false"), "source: ")
 }
 
-func TestScanFailures(t *testing.T) {
-	dir := t.TempDir()
-	damaged := archive(t, map[string]string{"export.xml": example})
-	data, err := os.ReadFile(damaged)
-	require.NoError(t, err)
-	data = bytes.Replace(data, []byte("Studio Watch"), []byte("Studio Earth"), 1)
-	require.NoError(t, os.WriteFile(damaged, data, 0600))
-	for _, src := range []string{damaged, fixture(t, strings.TrimSuffix(strings.TrimSpace(example), "</HealthData>")), fixture(t, "<HealthData>"+custom+strings.Repeat("<n>", 34))} {
-		_, err = run(t, "export", "--source", src, "-o", dir)
-		require.Error(t, err)
-		entries, e := os.ReadDir(dir)
-		require.NoError(t, e)
-		require.Empty(t, entries)
-	}
-	ctx, cancel := context.WithCancel(t.Context())
-	d, e := resolve(ctx, fixture(t, example), false)
-	require.NoError(t, e)
-	defer d.close()
-	cancel()
-	require.ErrorIs(t, d.scan(ctx, filters{}, nil), context.Canceled)
-	require.NoError(t, os.WriteFile(d.file.Name(), nil, 0600))
-	require.ErrorContains(t, d.scan(t.Context(), filters{}, nil), "changed")
+func TestDemoAndSourceFlags(t *testing.T) {
+	require.Contains(t, ok(t, "show", "--demo", "--id", "h1", "-f", "markdown"), `source: "Demo"`)
+	_, err := run(t, "list", "--demo", "--synced")
+	require.Error(t, err)
+	_, err = run(t, "list", "--source", "export.zip")
+	require.ErrorContains(t, err, "unknown flag: --source")
 }
 
 func TestBrowser(t *testing.T) {
-	src := fixture(t, "<HealthData>"+strings.Repeat(custom, 103)+"</HealthData>")
-	d, e := resolve(t.Context(), src, false)
-	require.NoError(t, e)
-	defer d.close()
-	b := &browser{ctx: t.Context(), d: d, width: 100, height: 22, marked: metricSet{}}
+	rows := make([]sample, 103)
+	for i := range rows {
+		rows[i] = demoSamples[0]
+		rows[i].ID = fmt.Sprintf("watch/%03d", i)
+		rows[i].Extra = map[string]string{"time_zone": "Europe/Moscow"}
+	}
+	scan := func(_ context.Context, f filters, visit func(sample) error) error {
+		for _, row := range rows {
+			if f.match(row) {
+				if err := visit(row); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	}
+	b := &browser{ctx: t.Context(), scan: scan, width: 100, height: 22, marked: metricSet{}}
 	load := func(cmd tea.Cmd) {
 		batch := cmd().(tea.BatchMsg)
 		msg := batch[0]()
@@ -186,22 +127,21 @@ func TestBrowser(t *testing.T) {
 	require.Contains(t, ansi.Strip(b.render()), "103 samples")
 	press := func(r rune) tea.Cmd { return b.key(tea.KeyPressMsg{Code: r, Text: string(r)}) }
 	press(' ')
-	require.True(t, b.marked["FutureType"])
+	require.True(t, b.marked["HKQuantityTypeIdentifierHeartRate"])
 	press('l')
 	load(press(']'))
 	load(press(']'))
 	require.Len(t, b.page, 3)
 	press('j')
-	require.Empty(t, b.page[b.index].Details)
+	require.Empty(t, b.page[b.index].Extra)
 	load(press('l'))
-	require.Len(t, b.full.Details, 2)
-	require.Contains(t, ansi.Strip(b.render()), "h102")
+	require.Equal(t, "Europe/Moscow", b.full.Extra["time_zone"])
+	require.Contains(t, ansi.Strip(b.render()), "watch/101")
 	press('e')
-	require.Equal(t, "h102", b.id)
+	require.Equal(t, "watch/101", b.id)
 	var buf bytes.Buffer
-	require.NoError(t, (output{format: "jsonl"}).export(t.Context(), d, &buf, filters{id: b.id}, nil))
+	require.NoError(t, (output{format: "jsonl"}).export(t.Context(), scan, &buf, filters{id: b.id}, nil))
 	require.True(t, json.Valid(buf.Bytes()))
-	require.ErrorIs(t, d.scan(t.Context(), filters{}, func(sample) error { return io.ErrClosedPipe }), io.ErrClosedPipe)
 }
 
 func TestTrace(t *testing.T) {
@@ -214,65 +154,4 @@ func TestTrace(t *testing.T) {
 	b.Unit = "kg"
 	b.Origin = "Phone"
 	require.Empty(t, trace([]sample{a, b}))
-}
-
-func TestLocalizedFolder(t *testing.T) {
-	dir := t.TempDir()
-	sub := filepath.Join(dir, "Экспорт данных")
-	require.NoError(t, os.Mkdir(sub, 0700))
-	require.NoError(t, os.WriteFile(filepath.Join(sub, "данные.xml"), []byte(example), 0600))
-	require.NoError(t, os.WriteFile(filepath.Join(dir, "bad.xml"), nil, 0600))
-	zipName := archive(t, map[string]string{"folder/health.xml": example, "misc.xml": "<<<"})
-	for _, src := range []string{dir, zipName} {
-		row := ok(t, "list", "--source", src, "--family", "activity", "--unit", "kcal", "-f", "tsv")
-		require.Contains(t, row, "\t345\tkcal\t")
-	}
-}
-
-func TestMarkdownDetails(t *testing.T) {
-	body := ok(t, "show", "--demo", "--id", "h27", "-f", "markdown")
-	require.Contains(t, body, "WorkoutStatistics")
-	require.Contains(t, body, "2.4")
-	require.Contains(t, body, "family: \"workout\"")
-	require.Contains(t, ok(t, "export", "--demo", "--family", "activity", "-f", "markdown"), "appleExerciseTime")
-}
-
-func TestLegacySidecar(t *testing.T) {
-	sidecar := `<?xml version="1.0" encoding="ISO-8859-1"?><ClinicalDocument/>`
-	dir := filepath.Dir(fixture(t, example))
-	require.NoError(t, os.WriteFile(filepath.Join(dir, "sidecar.xml"), []byte(sidecar), 0600))
-	for _, src := range []string{dir, archive(t, map[string]string{"a.xml": example, "b.xml": sidecar})} {
-		require.Equal(t, ok(t, "metrics", "--demo"), ok(t, "metrics", "--source", src))
-	}
-}
-
-func TestSharedName(t *testing.T) {
-	q, c := "HKQuantityTypeIdentifierDemo", "HKCategoryTypeIdentifierDemo"
-	src := fixture(t, "<HealthData>"+strings.Replace(custom, "FutureType", q, 1)+strings.Replace(custom, "FutureType", c, 1)+"</HealthData>")
-	md := ok(t, "export", "--source", src, "--metric", "Demo", "-f", "markdown")
-	require.NotContains(t, md, "\nfamily: ")
-	require.NotContains(t, md, "\ntype: ")
-	require.Contains(t, md, q)
-	require.Contains(t, md, c)
-}
-
-func TestElementLimitIncludesReadAhead(t *testing.T) {
-	const start = `<Record type="Demo" startDate="2026-01-01" value="`
-	const end = `"/>`
-	for _, separator := range []string{"", "\n  "} {
-		for _, size := range []int{maxElement, maxElement + 1} {
-			row := start + strings.Repeat("v", size-len(start)-len(end)) + end
-			src := fixture(t, "<HealthData>"+custom+separator+row+"</HealthData>")
-			dir := t.TempDir()
-			_, err := run(t, "export", "--source", src, "-o", dir, "-f", "jsonl")
-			if size == maxElement {
-				require.NoError(t, err)
-				continue
-			}
-			require.ErrorContains(t, err, "8 MiB")
-			files, e := os.ReadDir(dir)
-			require.NoError(t, e)
-			require.Empty(t, files)
-		}
-	}
 }

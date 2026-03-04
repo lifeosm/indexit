@@ -52,7 +52,7 @@ For Apple Reminders, try `indexit apple reminders tree --demo -d --ids` and `ind
 
 For Apple Voice Memos, try `indexit apple memos list --demo --query Atlas -f tsv` and `indexit apple memos show --demo --id m1`. The demo contains metadata only. For real recordings, use the local Mac library with the user's permission or add `--source DIR` to read a folder on macOS or Linux. Only copy the recordings the user requests. A cached file can contain audio removed in the app. Use a reviewed Finder export for edited recordings. Exporting does not upload or transcribe audio. Skip the Telegram steps and continue with the optional skill.
 
-For Apple Health, try `indexit apple health metrics --demo`. Read an Apple Health ZIP or XML with `--source PATH` or use `--synced` for data already sent by Octopus. Work with the requested metrics and keep health data private.
+For Apple Health, try `indexit apple health metrics --demo`. Open Apple Health in the local dashboard to pair Octopus. Run `indexit apple health metrics` to see what reached this Mac. Work with the requested metrics and keep health data private.
 
 ## 2. Set up Telegram credentials locally
 

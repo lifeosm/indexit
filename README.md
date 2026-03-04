@@ -4,7 +4,7 @@
 
 **Telegram, Apple Notes, Reminders, Voice Memos and Health in your terminal.**
 
-Export Telegram conversations, photos and files on macOS or Linux. On macOS, browse Apple Notes and Reminders and save selected notes or tasks as Markdown. Copy Voice Memos from your Mac library or a folder of recordings for transcription. Read Apple Health archives or receive selected Health records from the Octopus iPhone app. All five sources work with the bundled skill for coding agents.
+Export Telegram conversations, photos and files on macOS or Linux. On macOS, browse Apple Notes and Reminders and save selected notes or tasks as Markdown. Copy Voice Memos from your Mac library or a folder of recordings for transcription. Receive selected Apple Health records from the Octopus iPhone app. All five sources work with the bundled skill for coding agents.
 
 ## Install
 
