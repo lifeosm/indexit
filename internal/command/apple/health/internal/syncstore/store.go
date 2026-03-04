@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"time"
@@ -57,6 +58,40 @@ func (s Store) transaction(write bool, change func(*bolt.Tx) error) error {
 		return db.Update(change)
 	}
 	return db.View(change)
+}
+
+var dashboardAddress = []byte("dashboard-address")
+
+// DashboardAddress returns the address explicitly approved in the local dashboard.
+func (s Store) DashboardAddress() (netip.Addr, error) {
+	var address netip.Addr
+	err := s.transaction(false, func(tx *bolt.Tx) error {
+		meta := tx.Bucket(metadata)
+		if meta == nil || meta.Get(dashboardAddress) == nil {
+			return nil
+		}
+		var err error
+		address, err = netip.ParseAddr(string(meta.Get(dashboardAddress)))
+		return err
+	})
+	if errors.Is(err, os.ErrNotExist) {
+		err = nil
+	}
+	return address, err
+}
+
+// SetDashboardAddress remembers the approved address; a zero address disables it.
+func (s Store) SetDashboardAddress(address netip.Addr) error {
+	return s.transaction(true, func(tx *bolt.Tx) error {
+		meta, err := tx.CreateBucketIfNotExists(metadata)
+		if err != nil {
+			return err
+		}
+		if !address.IsValid() {
+			return meta.Delete(dashboardAddress)
+		}
+		return meta.Put(dashboardAddress, []byte(address.String()))
+	})
 }
 
 func Secret() string { return base64.RawURLEncoding.EncodeToString(random(32)) }

@@ -3,23 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark light">
+<meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
-<title>indexit · photographs</title>
-<link rel="icon" type="image/svg+xml" href="{{.Assets.Icon}}">
+<title>Telegram photographs · indexit</title>
+<link rel="icon" type="image/svg+xml" href="{{.Assets.Brand}}">
 <link rel="stylesheet" href="{{.Assets.CSS}}">
+<link rel="stylesheet" href="{{.Assets.Workspace}}">
 <script src="{{.Assets.JS}}" defer></script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to statistics</a>
-<header class="topbar">
-  <div class="wrap topbar-in">
-    <h1 class="mark">indexit<span class="vh"> photographs on {{.Here}}</span></h1>
-    <p class="status" id="status" data-restart="{{.Restart}}"><span class="dot" aria-hidden="true"></span><span data-status role="status" aria-live="polite">Serving on {{.Here}}</span>{{if .Ready}}<span class="sep" aria-hidden="true">·</span><span>Updated <time data-updated datetime="{{iso .Updated}}">{{date .Updated}}</time></span>{{end}}</p>
-    <span class="version mono">{{.Version}}</span>
-  </div>
-</header>
-<main id="main" class="wrap" data-refresh="15">
+{{template "workspace-nav" .Navigation}}
+<div class="workspace-width telegram-heading">
+  <h1>Telegram photographs</h1>
+  <p class="status" id="status" data-restart="{{.Restart}}"><span class="dot" aria-hidden="true"></span><span data-status role="status" aria-live="polite">Serving on {{.Here}}</span>{{if .Ready}}<span class="sep" aria-hidden="true">·</span><span>Updated <time data-updated datetime="{{iso .Updated}}">{{date .Updated}}</time></span>{{end}}</p>
+</div>
+<main id="main" class="wrap workspace-width telegram-body" data-refresh="15">
 {{- if not .Ready}}
   <section class="tile span-12 loading" aria-busy="true">
     <h2>Counting photographs</h2>

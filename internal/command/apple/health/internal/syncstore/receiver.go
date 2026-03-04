@@ -113,17 +113,43 @@ func (s Store) TLS(addr netip.Addr) (*tls.Config, string, error) {
 	return cfg, hex.EncodeToString(hash[:]), nil
 }
 
+// Invitations holds the one active invitation for a receiver.
+type Invitations struct {
+	mu      sync.Mutex
+	token   string
+	expires time.Time
+}
+
+func (i *Invitations) Issue() (string, time.Time) {
+	i.mu.Lock()
+	defer i.mu.Unlock()
+	i.token, i.expires = Secret(), time.Now().Add(5*time.Minute)
+	return i.token, i.expires
+}
+
+func (i *Invitations) Current() (string, time.Time) {
+	i.mu.Lock()
+	defer i.mu.Unlock()
+	if time.Now().After(i.expires) {
+		return "", time.Time{}
+	}
+	return i.token, i.expires
+}
+
 func Handler(s Store, invitation string, expires time.Time) http.Handler {
-	var mu sync.Mutex
+	return (&Invitations{token: invitation, expires: expires}).Handler(s)
+}
+
+func (i *Invitations) Handler(s Store) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /v0/pair", func(w http.ResponseWriter, r *http.Request) {
 		if r.ContentLength != 0 {
 			http.Error(w, "expected empty body", http.StatusBadRequest)
 			return
 		}
-		mu.Lock()
-		defer mu.Unlock()
-		if time.Now().After(expires) || !equalSecret([]byte(invitation), []byte(bearer(r))) {
+		i.mu.Lock()
+		defer i.mu.Unlock()
+		if time.Now().After(i.expires) || !equalSecret([]byte(i.token), []byte(bearer(r))) {
 			http.Error(w, "pairing rejected", http.StatusUnauthorized)
 			return
 		}
@@ -132,7 +158,7 @@ func Handler(s Store, invitation string, expires time.Time) http.Handler {
 			http.Error(w, "pairing unavailable", http.StatusServiceUnavailable)
 			return
 		}
-		invitation = ""
+		i.token = ""
 		respond(w, http.StatusCreated, Pairing{Version, stream, token})
 	})
 	mux.HandleFunc("POST /v0/batches", func(w http.ResponseWriter, r *http.Request) {

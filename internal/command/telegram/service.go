@@ -34,11 +34,11 @@ var Listen = []string{
 	net.JoinHostPort("::1", strconv.Itoa(Port)),
 }
 
-func NewService() *cobra.Command {
+func NewService(sources ...func(context.Context, *dashboard.Dashboard)) *cobra.Command {
 	var opt options
 	var listen []string
-	root := &cobra.Command{Use: "service", Short: "Manage the local photograph service", Args: cobra.NoArgs}
-	run := &cobra.Command{Use: "run", Short: "Serve saved and on-demand Telegram photographs on loopback", Long: "Serves saved and on-demand Telegram photographs over HTTP on loopback.\n" +
+	root := &cobra.Command{Use: "service", Short: "Manage the local indexit service", Args: cobra.NoArgs}
+	run := &cobra.Command{Use: "run", Short: "Run the local dashboard and Telegram photograph service", Long: "Serves saved and on-demand Telegram photographs over HTTP on loopback.\n" +
 		"It runs as your user and listens on 127.0.0.1 and ::1 at port " + strconv.Itoa(Port) + "; a default\n" +
 		"address the system lacks, as ::1 with IPv6 turned off, is skipped.\n" +
 		"--listen replaces the defaults and may repeat. Photograph URLs use origin\n" +
@@ -47,8 +47,9 @@ func NewService() *cobra.Command {
 		"A photograph is saved the first time its URL is requested and served from\n" +
 		"disk from then on. images under [service] moves the photographs apart from\n" +
 		"the rest of the data, as to a folder another computer shares.\n\n" +
-		"On this machine, / is a dashboard of the saved photographs. dashboard = false\n" +
-		"under [service] turns it off. Request counts go to stats/ in the data directory.", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, args []string) error {
+		"On this machine, / opens the source dashboard. Telegram photographs and their\n" +
+		"statistics are at /telegram/. dashboard = false under [service] turns off the\n" +
+		"dashboard. Request counts go to stats/ in the data directory.", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, args []string) error {
 		for _, address := range listen {
 			host, port, err := net.SplitHostPort(address)
 			if err != nil {
@@ -95,6 +96,11 @@ func NewService() *cobra.Command {
 			board.Version = buildinfo.Display()
 			board.ConfigPath = configPath
 			board.Logger = log
+		}
+		sourcesCtx, stopSources := context.WithCancel(cmd.Context())
+		defer stopSources()
+		for _, register := range sources {
+			register(sourcesCtx, board)
 		}
 		previews := &tgsvc.Previews{Peers: paths.Peers, Log: log}
 		handler := store.Handler(func(ctx context.Context, src preview.Source, path string) error {

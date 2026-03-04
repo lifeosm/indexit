@@ -159,7 +159,7 @@ func TestStatsErrorIsShown(t *testing.T) {
 	d.Log = readerAt(dir)
 	d.update()
 	h := d.Handler(http.NotFoundHandler())
-	assert.Contains(t, get(t, h, "/", nil).Body.String(), "could not be read in full")
+	assert.Contains(t, get(t, h, "/telegram/", nil).Body.String(), "could not be read in full")
 	assert.Contains(t, get(t, h, "/api/v1/stats", nil).Body.String(), `"stats_error"`)
 }
 
@@ -174,7 +174,7 @@ func TestPage(t *testing.T) {
 	next := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { *called = true; _, _ = w.Write([]byte("next")) })
 	h := d.Handler(next)
 
-	w := get(t, h, "/", nil)
+	w := get(t, h, "/telegram/", nil)
 	require.Equal(t, http.StatusOK, w.Code)
 	assert.False(t, *called)
 	body := w.Body.String()
@@ -330,7 +330,7 @@ func TestAccess(t *testing.T) {
 func TestPageBeforeTheFirstScan(t *testing.T) {
 	store, peers := fixture(t)
 	d := New(store, peers, stats.NewReader(t.TempDir()))
-	w := get(t, d.Handler(http.NotFoundHandler()), "/", nil)
+	w := get(t, d.Handler(http.NotFoundHandler()), "/telegram/", nil)
 	assert.Equal(t, http.StatusOK, w.Code)
 	assert.Contains(t, w.Body.String(), "Counting photographs")
 }
@@ -380,4 +380,25 @@ func TestFormats(t *testing.T) {
 	assert.Equal(t, "1 day", plural(1, "day"))
 	assert.Equal(t, "1,001 days", plural(1001, "day"))
 	assert.True(t, strings.HasPrefix(home(filepath.Join(os.Getenv("HOME"), ".local", "share")), "~/"))
+}
+
+func TestFrontpageLinksToSourceSections(t *testing.T) {
+	d, _ := newDashboard(t)
+	d.Sources = []Source{{
+		Name: "Apple", Path: "/apple/", Description: "Connect Octopus.",
+		Handler: http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			_, _ = w.Write([]byte("Apple Health"))
+		}),
+	}}
+	h := d.Handler(http.NotFoundHandler())
+	front := get(t, h, "/", nil)
+	require.Equal(t, http.StatusOK, front.Code)
+	assert.Contains(t, front.Body.String(), `href="/telegram/"`)
+	assert.Contains(t, front.Body.String(), `href="/apple/"`)
+	assert.NotContains(t, front.Body.String(), "Example &lt;b&gt;channel")
+	assert.Equal(t, http.StatusTemporaryRedirect, get(t, h, "/apple", nil).Code)
+	assert.Contains(t, get(t, h, "/apple/", nil).Body.String(), "Apple Health")
+	photo := get(t, h, "/telegram/", nil)
+	assert.Contains(t, photo.Body.String(), "Example &lt;b&gt;channel")
+	assert.NotContains(t, photo.Body.String(), "Connect Octopus.")
 }

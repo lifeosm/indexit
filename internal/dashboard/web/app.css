@@ -37,30 +37,6 @@
   --dur-long: 420ms;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color-scheme: light;
-    --bg: oklch(98% 0.004 250);
-    --surface: oklch(99% 0.002 250);
-    --surface-2: oklch(95% 0.006 250);
-    --line: oklch(90% 0.008 250);
-    --line-control: oklch(60% 0.014 250);
-    --text: oklch(20% 0.012 250);
-    --text-2: oklch(38% 0.012 250);
-    --text-3: oklch(48% 0.012 250);
-    --accent: oklch(52% 0.15 240);
-    --focus: oklch(50% 0.16 240);
-    --warn: oklch(52% 0.13 70);
-    --heat-0: oklch(93% 0.008 250);
-    --heat-1: oklch(84% 0.05 240);
-    --heat-2: oklch(72% 0.09 240);
-    --heat-3: oklch(60% 0.12 240);
-    --heat-4: oklch(50% 0.15 240);
-    --wash: oklch(52% 0.15 240 / 0.05);
-    --glass: oklch(98% 0.004 250 / 0.72);
-  }
-}
-
 @media (prefers-contrast: more) {
   :root { --line: var(--line-control); --text-3: var(--text-2); }
 }

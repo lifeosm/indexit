@@ -19,7 +19,8 @@ import (
 // view is what the page shows. Numbers come formatted; the template only
 // places them.
 type view struct {
-	Assets map[string]string
+	Assets     map[string]string
+	Navigation Navigation
 	// Here names this machine in the copy.
 	Here string
 	// Restart is the command that starts the service again.

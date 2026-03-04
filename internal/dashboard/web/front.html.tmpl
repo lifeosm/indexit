@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>indexit · Your data on this Mac</title>
+<link rel="icon" type="image/svg+xml" href="{{.Assets.Brand}}">
+<link rel="stylesheet" href="{{.Assets.Workspace}}">
+</head>
+<body>
+{{template "workspace-nav" .Navigation}}
+<main id="main">
+  <section class="workspace-hero">
+    <img class="workspace-sky" src="{{.Assets.Sky}}" width="1440" height="610" alt="">
+    <div class="workspace-width workspace-hero-inner">
+      <h1>Your data,<br><span>on this Mac.</span></h1>
+      <p>Open a source to view what indexit has saved or connect an app.</p>
+    </div>
+  </section>
+  <section class="workspace-width workspace-sources" aria-labelledby="sources">
+    <h2 id="sources">Sources</h2>
+    <div class="workspace-grid">
+      <a class="workspace-card" href="/telegram/">
+        <img class="workspace-icon workspace-icon-telegram" src="{{.Assets.Telegram}}" width="48" height="48" alt="">
+        <div><h3>Telegram</h3><p>Saved photographs, recent downloads and storage.</p></div>
+        <span class="workspace-arrow" aria-hidden="true">↗</span>
+      </a>
+      {{range .Sources}}
+      <a class="workspace-card" href="{{.Path}}">
+        {{if eq .Name "Apple"}}<img class="workspace-icon workspace-icon-apple" src="{{$.Assets.Apple}}" width="48" height="48" alt="">{{end}}
+        <div><h3>{{.Name}}</h3><p>{{.Description}}</p></div>
+        <span class="workspace-arrow" aria-hidden="true">↗</span>
+      </a>
+      {{end}}
+    </div>
+  </section>
+</main>
+<footer class="workspace-width workspace-footer"><span>Local service</span><span>{{.Version}}</span></footer>
+</body>
+</html>

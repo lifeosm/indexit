@@ -1,0 +1,13 @@
+{{define "workspace-nav"}}
+<a class="workspace-skip" href="#main">Skip to content</a>
+<header class="workspace-nav">
+  <div class="workspace-width workspace-nav-inner">
+    <a class="workspace-brand" href="/" aria-label="indexit home"><img src="{{.Brand}}" width="31" height="31" alt="">indexit</a>
+    <nav aria-label="Sources">
+      <a href="/telegram/"{{if eq .Active "/telegram/"}} aria-current="page"{{end}}>Telegram</a>
+      {{range .Sources}}<a href="{{.Path}}"{{if eq $.Active .Path}} aria-current="location"{{end}}>{{.Name}}</a>{{end}}
+    </nav>
+    <a class="workspace-guide" href="https://indexit.octolab.org/guide/">Guide ↗</a>
+  </div>
+</header>
+{{end}}

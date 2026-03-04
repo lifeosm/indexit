@@ -24,19 +24,21 @@ The numbers count samples. Omit `-L 1` to see each metric, add `--ids` for full 
 
 ## Sync from Octopus on iPhone
 
-Connect the phone and Mac to the same trusted network. On the Mac, start the receiver in a terminal. Replace the example IP with your Mac’s local address.
+On the Mac, open the [local indexit dashboard](http://indexit.localhost:17840/) and open **Apple → Apple Health**. Choose the Mac address on the same trusted network as your iPhone, then click **Show pairing QR**. Apple Health stays ready for paired iPhones while indexit is running and restores this address after a service restart. Use **Renew pairing QR** if the code expires.
+
+On the iPhone, open [Octopus](https://github.com/octopot/octopus) and tap **Scan QR code** on its connection screen. Allow Local Network access if iOS asks. Choose the metrics and export period, tap **Export to Mac**, and grant read access in Apple Health. Octopus can read the history available under your iOS permissions.
+
+To start the receiver from a terminal, replace the example IP with the Mac’s local address.
 
 ```sh
 indexit apple health receive --listen 192.168.1.20:17844 --pair
 ```
 
-On the iPhone, open [Octopus](https://github.com/octopot/octopus) and tap **Scan QR code** on its connection screen. Allow Local Network access if iOS asks. Choose the metrics and export period, tap **Export to Mac**, and grant read access in Apple Health. Octopus can read the history available under your iOS permissions.
-
 The export period defines where the first sync starts. You can widen the period in Octopus to backfill older records into the same pairing. Narrowing the selection leaves already synced records in indexit. Use `--from` and `--to` to select a date range when reading them.
 
-Keep the receiver running while Octopus syncs. The QR code is private and works once. Restart the receiver with `--pair` to replace an expired or used invitation.
+Keep the receiver running while Octopus syncs. The QR code is private and works once. If you started the receiver from a terminal, restart it with `--pair` to replace an expired or used invitation.
 
-For an iPhone that is already paired, start the receiver at the same address and omit `--pair`. Open Octopus to resume the existing pairing.
+For an iPhone that is already paired, keep the indexit service running and open Octopus. If you started the receiver in a terminal, use the same address and omit `--pair` to resume with the existing pairing. To switch off the dashboard-managed receiver, use **Receiver settings → Disable Health receiver**.
 
 ```sh
 indexit apple health receive --listen 192.168.1.20:17844
@@ -53,7 +55,7 @@ indexit tui apple health --synced
 
 Use `indexit apple health pairs` to list pairings and `indexit apple health revoke STREAM` to stop accepting data from one device. Revocation keeps its saved measurements available on this Mac. Keep the database private.
 
-Stop the receiver before starting a point-in-time export. While the receiver is running, a scan can include changes accepted during the scan. Synced sample IDs are scoped to their pairing. If a transfer stops, Octopus can continue from its last confirmed batch. Open Octopus to resume. With HealthKit background delivery enabled in the app build, iOS can also trigger a sync when the phone and receiver are available. HealthKit provides sleep stages and overnight readings. Apple's Sleep Score is unavailable through this connection.
+Disable the dashboard-managed receiver, or stop the terminal receiver, before starting a point-in-time export. While the receiver is running, a scan can include changes accepted during the scan. Synced sample IDs are scoped to their pairing. If a transfer stops, Octopus can continue from its last confirmed batch. Open Octopus to resume. With HealthKit background delivery enabled in the app build, iOS can also trigger a sync when the phone and receiver are available. HealthKit provides sleep stages and overnight readings. Apple's Sleep Score is unavailable through this connection.
 
 ## Bring a snapshot from iPhone
 

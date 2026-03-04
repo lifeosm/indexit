@@ -9,6 +9,7 @@ import (
 
 	"go.octolab.org/toolset/indexit/internal/buildinfo"
 	"go.octolab.org/toolset/indexit/internal/command/apple"
+	"go.octolab.org/toolset/indexit/internal/command/apple/health"
 	"go.octolab.org/toolset/indexit/internal/command/telegram"
 	"go.octolab.org/toolset/indexit/internal/config"
 	"go.octolab.org/toolset/indexit/internal/exitcode"
@@ -82,7 +83,7 @@ func New() *cobra.Command {
 		apple.New(),
 		tui,
 		telegram.New(),
-		telegram.NewService(),
+		telegram.NewService(health.RegisterDashboard),
 		skillCommand(skills.Indexit()),
 		cli.NewVersionCommand(buildinfo.Version, buildinfo.Date, buildinfo.Commit),
 	)

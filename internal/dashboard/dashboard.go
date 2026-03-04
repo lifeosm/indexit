@@ -1,5 +1,5 @@
 // Package dashboard serves the statistics page of the image service: what
-// the image directory holds and what the service served, at / and as JSON.
+// the image directory holds and what the service served, at /telegram/ and as JSON.
 //
 // The page lists every saved photograph, so it answers only requests that
 // name this machine (localhost, a .localhost name or a loopback IP address)
@@ -40,6 +40,27 @@ const Interval = 30 * time.Second
 const policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; " +
 	"base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'"
 
+// Source links a local source-management page from the dashboard.
+type Source struct {
+	Name, Path, Description string
+	Handler                 http.Handler
+}
+
+// Navigation is the header shared by the home page and every source.
+type Navigation struct {
+	Brand, Active string
+	Sources       []Source
+}
+
+// ParseSourcePage attaches the shared workspace header to a source template.
+func ParseSourcePage(name, source string) (*template.Template, error) {
+	page, err := template.New(name).Parse(source)
+	if err != nil {
+		return nil, err
+	}
+	return page.ParseFS(web, "web/navigation.html.tmpl")
+}
+
 // Dashboard keeps the latest look at the data directory and serves it.
 type Dashboard struct {
 	Store *preview.Store
@@ -52,11 +73,13 @@ type Dashboard struct {
 	Version    string
 	ConfigPath string
 	Logger     *slog.Logger
+	Sources    []Source
 
 	state  atomic.Pointer[state]
 	kick   chan struct{}
 	assets assets
 	page   *template.Template
+	front  *template.Template
 	// now and free are the clock and the free space of a disk; tests fix them.
 	now  func() time.Time
 	free func(path string) (uint64, bool)
@@ -88,7 +111,7 @@ func New(store *preview.Store, peers string, log *stats.Reader) *Dashboard {
 		now: time.Now, free: diskFree,
 	}
 	d.assets = assets{paths: map[string]string{}, files: map[string]asset{}}
-	for key, name := range map[string]string{"CSS": "app.css", "JS": "app.js", "Icon": "icon.svg"} {
+	for key, name := range map[string]string{"CSS": "app.css", "JS": "app.js", "Brand": "brand.svg", "Workspace": "workspace.css", "Sky": "workspace.webp", "Apple": "apple-health.svg", "Telegram": "telegram.svg"} {
 		data, err := web.ReadFile("web/" + name)
 		if err != nil {
 			panic(err)
@@ -103,8 +126,20 @@ func New(store *preview.Store, peers string, log *stats.Reader) *Dashboard {
 		"date": d.dateText,
 		"pct":  func(f float64) string { return strconv.FormatFloat(f, 'f', 1, 64) },
 		"cell": func() int { return cell },
-	}).ParseFS(web, "web/page.html.tmpl"))
+	}).ParseFS(web, "web/page.html.tmpl", "web/navigation.html.tmpl"))
+	d.front = template.Must(template.ParseFS(web, "web/front.html.tmpl", "web/navigation.html.tmpl"))
 	return d
+}
+
+// Stylesheet is the content-addressed dashboard stylesheet URL.
+func (d *Dashboard) Stylesheet() string { return d.assets.paths["Workspace"] }
+
+// Brand and AppleIcon provide the shared workspace artwork.
+func (d *Dashboard) Brand() string     { return d.assets.paths["Brand"] }
+func (d *Dashboard) AppleIcon() string { return d.assets.paths["Apple"] }
+
+func (d *Dashboard) Navigation(active string) Navigation {
+	return Navigation{Brand: d.Brand(), Active: active, Sources: d.Sources}
 }
 
 // Run looks at the data directory now, every Interval and soon after Refresh,
@@ -161,10 +196,38 @@ func (d *Dashboard) dropped() int64 {
 func (d *Dashboard) Handler(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p := r.URL.Path
+		for _, source := range d.Sources {
+			bare := strings.TrimSuffix(source.Path, "/")
+			if p != bare && !strings.HasPrefix(p, source.Path) {
+				continue
+			}
+			if !local(r, r.Method == http.MethodGet || r.Method == http.MethodHead) {
+				http.Error(w, "the dashboard answers requests from this machine only", http.StatusForbidden)
+				return
+			}
+			if p == bare && (r.Method == http.MethodGet || r.Method == http.MethodHead) {
+				http.Redirect(w, r, source.Path, http.StatusTemporaryRedirect)
+				return
+			}
+			d.serve(w, r, func(w http.ResponseWriter, r *http.Request, _ *state) {
+				source.Handler.ServeHTTP(w, r)
+			})
+			return
+		}
 		switch {
 		case p == "/":
 			if r.Method != http.MethodGet && r.Method != http.MethodHead || !local(r, true) {
 				next.ServeHTTP(w, r)
+				return
+			}
+			d.serve(w, r, d.home)
+		case p == "/telegram", p == "/telegram/":
+			if r.Method != http.MethodGet && r.Method != http.MethodHead || !local(r, true) {
+				next.ServeHTTP(w, r)
+				return
+			}
+			if p == "/telegram" {
+				http.Redirect(w, r, "/telegram/", http.StatusTemporaryRedirect)
 				return
 			}
 			d.serve(w, r, d.html)
@@ -201,6 +264,23 @@ func (d *Dashboard) serve(w http.ResponseWriter, r *http.Request, write func(htt
 	write(w, r, d.state.Load())
 }
 
+func (d *Dashboard) home(w http.ResponseWriter, _ *http.Request, _ *state) {
+	v := struct {
+		Assets     map[string]string
+		Sources    []Source
+		Version    string
+		Navigation Navigation
+	}{d.assets.paths, d.Sources, d.Version, d.Navigation("")}
+	var body bytes.Buffer
+	if err := d.front.Execute(&body, v); err != nil {
+		d.Logger.Error("dashboard: cannot render home", "error", err)
+		http.Error(w, "cannot render the dashboard", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	_, _ = w.Write(body.Bytes())
+}
+
 func (d *Dashboard) html(w http.ResponseWriter, r *http.Request, s *state) {
 	var inv *Inventory
 	var totals stats.Totals
@@ -208,6 +288,7 @@ func (d *Dashboard) html(w http.ResponseWriter, r *http.Request, s *state) {
 		inv, totals = s.inv, s.totals
 	}
 	v := d.build(inv, totals, d.now())
+	v.Navigation = d.Navigation("/telegram/")
 	if s != nil && s.logErr != nil {
 		v.LogErr = s.logErr.Error()
 	}

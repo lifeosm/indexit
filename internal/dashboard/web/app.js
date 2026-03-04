@@ -157,7 +157,7 @@
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), 10000);
     try {
-      const response = await fetch('/', { headers: { Accept: 'text/html' }, cache: 'no-store', credentials: 'same-origin', signal: abort.signal });
+      const response = await fetch('/telegram/', { headers: { Accept: 'text/html' }, cache: 'no-store', credentials: 'same-origin', signal: abort.signal });
       if (!response.ok) throw new Error(String(response.status));
       const page = new DOMParser().parseFromString(await response.text(), 'text/html');
       const next = page.getElementById('main');

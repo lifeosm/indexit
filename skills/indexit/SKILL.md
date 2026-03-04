@@ -244,4 +244,4 @@ indexit apple health export --synced --metric SleepAnalysis -f markdown
 indexit tui apple health --synced
 ```
 
-For a new pairing, guide the user to run `indexit apple health receive --listen IP:17844 --pair` in their terminal, then have them scan the QR in Octopus. Keep invitations, Health samples and exports private. Choose only the metrics the user requests. Use `indexit apple health pairs` to verify pairings without printing any measurements. The user can revoke access with `indexit apple health revoke STREAM`.
+For a new pairing, guide the user to **Apple → Apple Health → Show pairing QR** in the local indexit dashboard, then have them scan the QR in Octopus. The terminal alternative is `indexit apple health receive --listen IP:17844 --pair`. Keep invitations, Health samples and exports private. Choose only the metrics the user requests. Use `indexit apple health pairs` to verify pairings without printing any measurements. The user can revoke access with `indexit apple health revoke STREAM`.

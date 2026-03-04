@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>{{if .Overview}}Apple{{else}}Connect Octopus{{end}} · indexit</title>
+<link rel="icon" type="image/svg+xml" href="{{.Brand}}">
+<link rel="stylesheet" href="{{.CSS}}">
+</head>
+<body>
+{{template "workspace-nav" .Navigation}}
+<main id="main" class="workspace-width workspace-page">
+  {{if .Overview}}
+  <h1>Apple</h1>
+  <p class="workspace-lead">Connect Octopus to receive selected Apple Health records on this Mac.</p>
+  <a class="workspace-card" href="{{.Path}}">
+    <img class="workspace-icon workspace-icon-apple" src="{{.Icon}}" width="48" height="48" alt="">
+    <div><h3>Apple Health</h3><p>Pair Octopus or check the connection.</p></div>
+    <span class="workspace-arrow" aria-hidden="true">↗</span>
+  </a>
+  {{else}}
+  <nav class="workspace-breadcrumb" aria-label="Page path"><a href="/apple/">Apple</a><span aria-hidden="true">/</span><span>Health</span></nav>
+  <div class="workspace-connect">
+    <header>
+      <h1>Connect Octopus</h1>
+      <p class="workspace-lead">Send selected Health records from your iPhone over your local network. Keep both devices on the same network.</p>
+    </header>
+    <section class="workspace-panel" aria-labelledby="receiver-heading">
+      <h2 id="receiver-heading">{{if .Origin}}Ready to receive{{else}}Pair an iPhone{{end}}</h2>
+      {{if .Error}}<p class="workspace-error" role="alert">{{.Error}}</p>{{end}}
+      {{if .Origin}}
+        <p><code>{{.Origin}}</code> · Stays available while indexit is running.</p>
+        {{if .Expiry}}
+        <figure class="workspace-qr"><img src="{{.Path}}qr" width="280" height="280" alt="Single-use invitation QR for Octopus"><figcaption>In Octopus, open <strong>Mac</strong> and scan this code before {{.Expiry}}.</figcaption></figure>
+        {{else}}<p>Paired devices can sync now. To connect another iPhone, create a pairing QR.</p>{{end}}
+        <form class="workspace-actions" method="post" action="{{.Path}}">
+          <input type="hidden" name="csrf" value="{{.CSRF}}">
+          <button class="workspace-button" name="action" value="pair">{{if .Expiry}}Renew pairing QR{{else}}Show pairing QR{{end}}</button>
+        </form>
+      {{else if .Addresses}}
+        {{if .Preferred}}<p>The receiver is waiting for its saved address <code>{{.Preferred}}</code>. Selecting a different address requires pairing again.</p>{{else}}<p>Pairing enables the receiver on the address you choose. After setup, indexit keeps it ready for sync.</p>{{end}}
+        <form class="workspace-form" method="post" action="{{.Path}}">
+          <input type="hidden" name="csrf" value="{{.CSRF}}">
+          <label for="address">Local Mac address</label>
+          <select name="address" id="address">{{range .Addresses}}<option value="{{.}}"{{if eq (.String) $.Preferred}} selected{{end}}>{{.}}</option>{{end}}</select>
+          <div class="workspace-actions"><button class="workspace-button" name="action" value="pair">Show pairing QR</button></div>
+        </form>
+      {{else}}
+        <p>Connect this Mac to a local network with a private IPv4 address and reload the page.</p>
+      {{end}}
+      {{if or .Origin .Preferred}}
+      <details class="workspace-settings">
+        <summary>Receiver settings</summary>
+        <form class="workspace-actions" method="post" action="{{.Path}}">
+          <input type="hidden" name="csrf" value="{{.CSRF}}">
+          <button class="workspace-button secondary" name="action" value="disable">Disable Health receiver</button>
+        </form>
+      </details>
+      {{end}}
+    </section>
+  </div>
+  {{end}}
+</main>
+</body>
+</html>

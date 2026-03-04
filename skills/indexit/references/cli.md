@@ -477,7 +477,7 @@ Flags:
 
 ## indexit service
 
-Manage the local photograph service
+Manage the local indexit service
 
 ```text
 indexit service [command]
@@ -496,8 +496,9 @@ A photograph is saved the first time its URL is requested and served from
 disk from then on. images under [service] moves the photographs apart from
 the rest of the data, as to a folder another computer shares.
 
-On this machine, / is a dashboard of the saved photographs. dashboard = false
-under [service] turns it off. Request counts go to stats/ in the data directory.
+On this machine, / opens the source dashboard. Telegram photographs and their
+statistics are at /telegram/. dashboard = false under [service] turns off the
+dashboard. Request counts go to stats/ in the data directory.
 
 ```text
 indexit service run [flags]
