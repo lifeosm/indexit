@@ -26,6 +26,158 @@ Read local Apple data
 indexit apple [command]
 ```
 
+## indexit apple health
+
+Browse Apple Health archives and Octopus sync
+
+```text
+indexit apple health [command]
+```
+
+## indexit apple health export
+
+Write samples to stdout or one file per metric
+
+```text
+indexit apple health export [flags]
+```
+
+Flags:
+
+- `--demo`: use the built-in fictional Health export
+- `--family string`: quantity, category, correlation, workout, activity, other
+- `-f, --format string`: output format [jsonl markdown tsv text] (default "jsonl")
+- `--from string`: first start day YYYY-MM-DD as recorded, inclusive
+- `--frontmatter`: include YAML at the start of Markdown (default true)
+- `--id string`: one snapshot row ID, e.g. h1
+- `--limit int`: first N matching samples in source order, before grouping (0 for all)
+- `--metric string`: metric name (e.g. HeartRate) or full type identifier
+- `--origin string`: exact sourceName, e.g. Apple Watch
+- `-o, --output string`: write new files to a directory (default format: markdown)
+- `--query string`: case-insensitive substring of the type identifier
+- `--source string`: iPhone Health export ZIP, XML file or extracted directory
+- `--synced`: read samples synced from Octopus
+- `--to string`: last start day YYYY-MM-DD as recorded, inclusive
+- `--unit string`: exact original unit
+
+## indexit apple health list
+
+Stream samples for fx or fzf
+
+```text
+indexit apple health list [flags]
+```
+
+Flags:
+
+- `--demo`: use the built-in fictional Health export
+- `--family string`: quantity, category, correlation, workout, activity, other
+- `-f, --format string`: output format [jsonl tsv] (default "jsonl")
+- `--from string`: first start day YYYY-MM-DD as recorded, inclusive
+- `--id string`: one snapshot row ID, e.g. h1
+- `--limit int`: first N matching samples in source order, before grouping (0 for all)
+- `--metric string`: metric name (e.g. HeartRate) or full type identifier
+- `--origin string`: exact sourceName, e.g. Apple Watch
+- `--query string`: case-insensitive substring of the type identifier
+- `--source string`: iPhone Health export ZIP, XML file or extracted directory
+- `--synced`: read samples synced from Octopus
+- `--to string`: last start day YYYY-MM-DD as recorded, inclusive
+- `--unit string`: exact original unit
+
+## indexit apple health metrics
+
+List metric types, sources, units, counts and days
+
+```text
+indexit apple health metrics [flags]
+```
+
+Flags:
+
+- `--demo`: use the built-in fictional Health export
+- `--family string`: quantity, category, correlation, workout, activity, other
+- `-f, --format string`: output format [jsonl tsv] (default "jsonl")
+- `--from string`: first start day YYYY-MM-DD as recorded, inclusive
+- `--limit int`: first N matching samples in source order, before grouping (0 for all)
+- `--metric string`: metric name (e.g. HeartRate) or full type identifier
+- `--origin string`: exact sourceName, e.g. Apple Watch
+- `--query string`: case-insensitive substring of the type identifier
+- `--source string`: iPhone Health export ZIP, XML file or extracted directory
+- `--synced`: read samples synced from Octopus
+- `--to string`: last start day YYYY-MM-DD as recorded, inclusive
+- `--unit string`: exact original unit
+
+## indexit apple health pairs
+
+List Health sync pairings
+
+```text
+indexit apple health pairs
+```
+
+## indexit apple health receive
+
+Receive Octopus Health samples over local HTTPS
+
+```text
+indexit apple health receive [flags]
+```
+
+Flags:
+
+- `--listen string`: explicit local IP and port, e.g. 192.168.1.20:17844
+- `--pair`: display one pairing QR for five minutes
+
+## indexit apple health revoke
+
+Revoke a Health sync pairing
+
+```text
+indexit apple health revoke STREAM
+```
+
+## indexit apple health show
+
+Read one sample by snapshot ID
+
+```text
+indexit apple health show [flags]
+```
+
+Flags:
+
+- `--demo`: use the built-in fictional Health export
+- `-f, --format string`: output format [text jsonl markdown tsv] (default "text")
+- `--frontmatter`: include YAML at the start of Markdown (default true)
+- `--id string`: one snapshot row ID, e.g. h1
+- `--source string`: iPhone Health export ZIP, XML file or extracted directory
+- `--synced`: read samples synced from Octopus
+
+## indexit apple health tree
+
+Show families and metric types
+
+```text
+indexit apple health tree [flags]
+```
+
+Flags:
+
+- `--demo`: use the built-in fictional Health export
+- `--family string`: quantity, category, correlation, workout, activity, other
+- `-f, --format string`: output format [text jsonl] (default "text")
+- `--from string`: first start day YYYY-MM-DD as recorded, inclusive
+- `--ids`: include full identifiers in text
+- `-L, --level int`: maximum depth: 1 families, 2 metrics (0 for all)
+- `--limit int`: first N matching samples in source order, before grouping (0 for all)
+- `--metric string`: metric name (e.g. HeartRate) or full type identifier
+- `--origin string`: exact sourceName, e.g. Apple Watch
+- `--query string`: case-insensitive substring of the type identifier
+- `--source string`: iPhone Health export ZIP, XML file or extracted directory
+- `--synced`: read samples synced from Octopus
+- `--to string`: last start day YYYY-MM-DD as recorded, inclusive
+- `--unit string`: exact original unit
+
 ## indexit apple memos
 
 Browse and export Apple Voice Memos
@@ -680,6 +832,31 @@ Browse local Apple data
 ```text
 indexit tui apple [command]
 ```
+
+## indexit tui apple health
+
+Browse Health samples and select metrics or individual samples
+
+```text
+indexit tui apple health [flags]
+```
+
+Flags:
+
+- `--demo`: use the built-in fictional Health export
+- `--family string`: quantity, category, correlation, workout, activity, other
+- `-f, --format string`: output format [jsonl markdown tsv text] (default "jsonl")
+- `--from string`: first start day YYYY-MM-DD as recorded, inclusive
+- `--frontmatter`: include YAML at the start of Markdown (default true)
+- `--limit int`: first N matching samples in source order, before grouping (0 for all)
+- `--metric string`: metric name (e.g. HeartRate) or full type identifier
+- `--origin string`: exact sourceName, e.g. Apple Watch
+- `-o, --output string`: write new files to a directory (default format: markdown)
+- `--query string`: case-insensitive substring of the type identifier
+- `--source string`: iPhone Health export ZIP, XML file or extracted directory
+- `--synced`: read samples synced from Octopus
+- `--to string`: last start day YYYY-MM-DD as recorded, inclusive
+- `--unit string`: exact original unit
 
 ## indexit tui apple memos
 

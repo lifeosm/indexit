@@ -46,7 +46,6 @@ Browse your data and pass selected records to another tool. Each milestone cover
 
 - [ ] [[IDX-10]] — fetch: keep the author's formatting of message text
 - [ ] [[IDX-14]] — vault: index notes by filters and serve the index
-- [ ] [[IDX-19]] — apple: browse and export Apple Health
 
 ## In progress
 
@@ -55,6 +54,8 @@ Browse your data and pass selected records to another tool. Each milestone cover
 > state: OPEN
 
 - [ ] [[IDX-21]] — ci: align workflow and tool checks with Typical Go
+- [ ] [[IDX-19]] — apple: browse and export Apple Health
+- [ ] [[IDX-22]] — apple: sync selected Health history from Octopus
 - [ ] [[IDX-23]] — docs: show what your data can do together
 
 ## Idle

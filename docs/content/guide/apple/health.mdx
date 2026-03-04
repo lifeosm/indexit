@@ -1,0 +1,138 @@
+---
+title: Apple Health
+description: Browse Health samples synced from Octopus or read a local archive, then export a selection to JSONL, TSV or Markdown.
+---
+
+# Apple Health
+
+Check `indexit apple health --help` for support in your build. Try the fictional snapshot on macOS or Linux.
+
+```sh
+indexit apple health tree --demo -L 1
+```
+
+```text
+Apple Health
+├── quantity · 21
+├── category · 4
+├── correlation · 1
+├── workout · 1
+└── activity · 1
+```
+
+The numbers count samples. Omit `-L 1` to see each metric, add `--ids` for full type names, or use `-f jsonl` for family summaries and metric rows.
+
+## Sync from Octopus on iPhone
+
+Connect the phone and Mac to the same trusted network. On the Mac, start the receiver in a terminal. Replace the example IP with your Mac’s local address.
+
+```sh
+indexit apple health receive --listen 192.168.1.20:17844 --pair
+```
+
+On the iPhone, open [Octopus](https://github.com/octopot/octopus) and tap **Scan QR code** on its connection screen. Allow Local Network access if iOS asks. Choose the metrics and export period, tap **Export to Mac**, and grant read access in Apple Health. Octopus can read the history available under your iOS permissions.
+
+The export period defines where the first sync starts. You can widen the period in Octopus to backfill older records into the same pairing. Narrowing the selection leaves already synced records in indexit. Use `--from` and `--to` to select a date range when reading them.
+
+Keep the receiver running while Octopus syncs. The QR code is private and works once. Restart the receiver with `--pair` to replace an expired or used invitation.
+
+For an iPhone that is already paired, start the receiver at the same address and omit `--pair`. Open Octopus to resume the existing pairing.
+
+```sh
+indexit apple health receive --listen 192.168.1.20:17844
+```
+
+In a second terminal, check which metrics reached this Mac. For example, if you selected Sleep and Heart rate, look for `SleepAnalysis` and `HeartRate`.
+
+```sh
+indexit apple health metrics --synced
+indexit apple health list --synced --metric HeartRate --limit 10 | fx
+indexit apple health export --synced --metric SleepAnalysis -f markdown
+indexit tui apple health --synced
+```
+
+Use `indexit apple health pairs` to list pairings and `indexit apple health revoke STREAM` to stop accepting data from one device. Revocation keeps its saved measurements available on this Mac. Keep the database private.
+
+Stop the receiver before starting a point-in-time export. While the receiver is running, a scan can include changes accepted during the scan. Synced sample IDs are scoped to their pairing. If a transfer stops, Octopus can continue from its last confirmed batch. Open Octopus to resume. With HealthKit background delivery enabled in the app build, iOS can also trigger a sync when the phone and receiver are available. HealthKit provides sleep stages and overnight readings. Apple's Sleep Score is unavailable through this connection.
+
+## Bring a snapshot from iPhone
+
+In [Health](https://support.apple.com/guide/iphone/iph5ede58c3d/ios), tap your profile, choose **Export All Health Data** and transfer the archive to a private folder. Replace `--demo` with `--source /path/to/export.zip`. A [Mac cannot read the HealthKit store](https://developer.apple.com/documentation/healthkit/hkhealthstore/ishealthdataavailable%28%29). Export again to include changes.
+
+With `--source`, the command streams the HealthData XML inside the ZIP without extracting it. You can also pass an XML file or its directory. Directory discovery checks the given directory and one level below for a single HealthData document, including localized filenames. If several snapshots match, pass the XML file directly.
+
+```sh
+indexit apple health metrics --source ./export.zip --query heart
+indexit apple health list --source ./export.zip --metric HeartRate --limit 10 | fx
+indexit tui apple health --source ./export.zip
+```
+
+Health data can contain device identifiers, personal source names and sensitive metadata. Keep archives and outputs private. The reader runs locally without a persistent index. Avoid sharing raw stdout, terminal logs and exported files.
+
+## Find and inspect samples
+
+`metrics` reports type, name, family, count, first and last start days, units and sources. In `-f tsv` the order is type, name, family, count, first day, last day, units and sources. Pick the full type for an exact match.
+
+```sh
+metric=$(indexit -q apple health metrics --demo -f tsv | fzf --delimiter='\t' --with-nth=2.. | cut -f1)
+if [ -n "$metric" ]; then
+  indexit -q apple health list --demo --metric "$metric" --limit 20 | fx
+fi
+```
+
+`list` streams one JSON object per sample. TSV is a compact projection in the order ID, metric, start, value, unit, source, end and full type. Composite samples can have empty value or unit fields.
+
+```sh
+id=$(indexit -q apple health list --demo --metric StepCount -f tsv | fzf | cut -f1)
+if [ -n "$id" ]; then
+  indexit apple health show --demo --id "$id"
+fi
+```
+
+A sample ID such as `h1` is the position among supported top-level rows in **this XML document**, counted before filtering. Duplicate samples keep separate IDs. Use the same snapshot for selection and export. A new export can assign the same ID to another measurement.
+
+```sh
+indexit apple health list --demo --metric StepCount --origin Phone \
+  --from 2026-06-02 --to 2026-06-03 -f tsv
+```
+
+```text
+h16  StepCount  2026-06-02 08:20:00 +0300  513  count  Phone  2026-06-02 08:25:00 +0300  HKQuantityTypeIdentifierStepCount
+h18  StepCount  2026-06-03 08:20:00 +0300  394  count  Phone  2026-06-03 08:25:00 +0300  HKQuantityTypeIdentifierStepCount
+```
+
+- `--family` selects quantity, category, correlation, workout, activity or other. `--metric` accepts a short name such as `SleepAnalysis` or the full type. `--query` matches a substring of the type, ignoring case.
+- `--origin` matches the exact XML source name. `--unit` matches the primary unit without conversion. Workouts use duration, activity summaries use active energy. Correlation components keep their own units in details.
+- Days include both endpoints and use the start as written, with its original offset. Sleep spanning midnight belongs to its start day. Summaries use their calendar day.
+- `--limit N` takes the first N matching samples in source order before grouping. The default is all. The file can group types and need not be chronological. Counts and ranges describe only the selected rows.
+
+Apple Health [prioritizes overlapping sources](https://support.apple.com/en-us/108779). A watch and a phone may both report the same walk. The reader preserves both. Adding the raw values can overcount steps.
+
+## Save a selection
+
+```sh
+indexit apple health show --demo --id h1 -f markdown
+indexit apple health export --demo --metric SleepAnalysis -o ./sleep
+indexit apple health export --demo --family workout -f jsonl -o ./workouts
+indexit apple health export --demo --metric HeartRate -f markdown --frontmatter=false
+```
+
+Stdout defaults to JSONL. Markdown on stdout gives one document. With `-o DIR` the default is Markdown, one file per full metric type, with YAML front matter and a table. `--frontmatter=false` removes YAML. Choose `-f jsonl` to preserve all parsed attributes and nested details for processing, `-f text` for reading or `-f tsv` for a picker. Numeric strings retain their original precision.
+
+Files are created with mode `0600` in a staging directory and published by hard link on the same filesystem. Use a fresh destination on a volume that supports hard links. Existing files are never replaced. No matches produce no files. A stream may already contain rows when an error is reported. Check the exit status. A lookup by ID or a limit can stop before the rest of the archive has been checked.
+
+## Browse in the terminal
+
+```sh
+indexit tui apple health --demo -o ./selection
+```
+
+Use Tab or Shift+Tab to switch families, `/` to search, Enter to accept, the arrow keys to move and Space to mark metrics. Marks survive changes to the view. The chart compares the first visible preview values only when the unit and source agree. It follows source order without a time scale.
+
+Enter opens samples. Use `[` and `]` for pages of 50, Enter again to load details and Esc to go back. Later pages and full details may require another pass through the archive. Very long details are clipped in the terminal. Export JSONL for the complete row.
+
+In the catalog, `e` exports all marked metrics or the current one. Inside a metric, `e` exports only the current sample. Both actions exit. `q` exits without exporting. The screen uses stderr, leaving stdout available for a pipe.
+
+## Coverage
+
+The reader processes four top-level XML elements. `Record` includes quantity, category and unknown record types. `Correlation` keeps nested measurements together. `Workout` includes statistics, and `ActivitySummary` keeps the daily fields. Nested metadata and attributes are retained in JSONL. Other top-level elements, including the personal profile, standalone audiograms, vision prescriptions and clinical documents, are skipped. External files such as route GPX, ECG waveforms and attachments are never opened. A single top-level XML element has an 8 MiB reading budget.

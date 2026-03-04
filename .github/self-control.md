@@ -10,6 +10,13 @@ is proven or moved into an issue; a release adds the checks it leaves open
 
 ### Apple exports
 
+- [ ] **Before shipping Octopus sync**, install a signed build on a physical
+  iPhone and pair it with the Mac receiver over the local network
+  ([IDX-22](issues/IDX-22.md)). Compare selected HealthKit history and a
+  subsequent change with the local indexit output. Interrupt a transfer,
+  reconnect, and verify that no duplicate appears. Revoke the pairing and
+  verify that further submissions are rejected. Reproduce failures with
+  synthetic records and keep personal values out of logs and issues.
 - [ ] **Before the first release that ships Apple Health**, compare a real iPhone
   export read as ZIP and as extracted XML ([IDX-19](issues/IDX-19.md)). Match catalog counts and check
   one familiar measurement, unit, source, timestamp and Markdown output.

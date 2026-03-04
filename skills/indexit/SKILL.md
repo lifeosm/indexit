@@ -8,7 +8,7 @@ description: >-
   Mac, so they keep displaying after the post is gone. Use when the user wants
   to read, search, archive or export Telegram chats, channels or topics with
   indexit, save or materialize a post as a note with its photos,
-  browse and export Apple Notes, Reminders or Voice Memos, or troubleshoot
+  browse and export Apple Notes, Reminders, Voice Memos or Health, or troubleshoot
   an indexit command.
 license: MIT
 compatibility: >-
@@ -229,3 +229,19 @@ cache as a manual export. Only copy audio when requested. Use
 queue or `export --availability local --with-audio -o DIR` for Markdown and
 audio. The demo contains no audio. Keep originals and check edited recordings
 against the app. Do not send recordings to a service without permission.
+
+## Apple Health
+
+Check `indexit apple health --help` before using these commands. `--demo` uses fictional data. `--source` reads an export. `--synced` reads samples already received from Octopus.
+
+```sh
+indexit apple health metrics --demo
+indexit apple health tree --demo -L 1
+indexit apple health show --demo --id h1 -f markdown
+indexit apple health list --demo --metric HeartRate --limit 5
+indexit apple health list --synced --metric BodyMass --limit 5
+indexit apple health export --synced --metric SleepAnalysis -f markdown
+indexit tui apple health --synced
+```
+
+For a new pairing, guide the user to run `indexit apple health receive --listen IP:17844 --pair` in their terminal, then have them scan the QR in Octopus. Keep invitations, Health samples and exports private. Choose only the metrics the user requests. Use `indexit apple health pairs` to verify pairings without printing any measurements. The user can revoke access with `indexit apple health revoke STREAM`.
