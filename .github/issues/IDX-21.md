@@ -1,9 +1,9 @@
 ---
 code: IDX-21
-id: null
-databaseId: null
-number: null
-url: null
+id: I_kwDOSVi84s8AAAABsthObQ
+databaseId: 7295487597
+number: 178
+url: https://github.com/octopot/indexit/issues/178
 title: "ci: align workflow and tool checks with Typical Go"
 issueType: null
 labels: []
@@ -15,8 +15,8 @@ issueFields: {}
 state: OPEN
 stateReason: null
 duplicateOf: null
-createdAt: null
-updatedAt: null
+createdAt: 2026-12-26T18:17:58Z
+updatedAt: 2026-12-26T18:17:58Z
 lastEditedAt: null
 closedAt: null
 ---

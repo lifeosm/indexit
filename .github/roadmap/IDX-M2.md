@@ -6,11 +6,11 @@ number: 2
 url: https://github.com/octopot/indexit/milestone/2
 title: "M2: Choose what to export from your Apple apps"
 state: OPEN
-openIssueCount: 1
+openIssueCount: 2
 closedIssueCount: 3
 dueOn: null
 createdAt: 2026-12-25T13:30:39Z
-updatedAt: 2026-12-25T18:02:09Z
+updatedAt: 2026-12-26T18:18:02Z
 closedAt: null
 ---
 
