@@ -12,7 +12,7 @@ export const surfaces = [
   { id: 'whatsapp', name: 'WhatsApp', holds: 'chats and calls', color: '#2fe070', status: 'planned', href: ask('WhatsApp') },
   { id: 'gmail', name: 'Gmail', holds: 'mail and attachments', color: '#ff5546', status: 'planned', href: ask('Gmail') },
   { id: 'outlook', name: 'Outlook', holds: 'mail and calendar', color: '#3a9cf5', status: 'planned', href: ask('Outlook') },
-  { id: 'health', name: 'Apple Health', holds: 'sleep, heart, steps', color: '#ff4d6d', status: 'building', href: 'https://github.com/octopot/indexit/issues/177' },
+  { id: 'health', name: 'Apple Health', holds: 'sleep, weight, and overnight vitals', color: '#ff4d6d', status: 'ready', href: '/guide/apple/health/' },
   { id: 'telegram', name: 'Telegram', holds: 'chats, channels, media', color: '#37b4f0', status: 'ready', href: '/guide/telegram/messages/' },
   { id: 'drive', name: 'Google Drive', holds: 'documents and files', color: '#35c26b', status: 'planned', href: ask('Google Drive') },
   { id: 'openai', name: 'ChatGPT', holds: 'conversations', color: '#b9c4d6', status: 'planned', href: ask('ChatGPT') },
