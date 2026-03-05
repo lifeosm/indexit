@@ -240,13 +240,22 @@ jobs:
           persist-credentials: false
       # hub:check begin
       # hub:check:brew v1
-      - name: Check brew
+      - name: Fetch the tap Formula
+        id: brew-formula
         if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            https://raw.githubusercontent.com/octolab/homebrew-tap/main/Formula/indexit.rb \
+            --output "$RUNNER_TEMP/indexit.rb"
+      - name: Check brew
+        if: ${{ !cancelled() && steps.brew-formula.outcome == 'success' }}
         uses: octomation/brew-action@09afe1c368185ac211cbc136b3a7a9e9733420d0 # v0.4.0
         with:
           command: check
           catalog-repository: octolab/homebrew-tap
           name: indexit
+          formula: ${{ runner.temp }}/indexit.rb
       # /hub:check:brew
       # hub:check:changelog v1
       - name: Find the newest stable release note
