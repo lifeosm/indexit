@@ -97,6 +97,26 @@ function required(mod, base) {
   return null
 }
 
+// Lines inside a closed vanity-action hub region (# hub:<kind>:vanity vN ...
+// # /hub:<kind>:vanity): vanity-action runs `go list` with the latest stable
+// Go rather than pinning the module's go.mod line.
+function vanityLines(raw) {
+  const inside = new Set()
+  let open = null
+  raw.forEach((line, i) => {
+    const start = !open && line.match(/^\s*# hub:(check|link|publish):vanity v\d+\s*$/)
+    if (start) {
+      open = { kind: start[1], from: i + 1 }
+      return
+    }
+    if (open && new RegExp(`^\\s*# /hub:${open.kind}:vanity\\s*$`).test(line)) {
+      for (let n = open.from + 1; n <= i; n++) inside.add(n)
+      open = null
+    }
+  })
+  return inside
+}
+
 // The steps of a workflow that use an action, with their with: inputs in the
 // block or the flow form.
 function steps(text) {
@@ -210,7 +230,9 @@ export function toolPins(root = '.') {
   const node = []
   const alone = []
   for (const file of files(root, WORKFLOWS, ['.yml', '.yaml'])) {
-    const text = read(file).map(uncomment)
+    const raw = read(file)
+    const vanity = vanityLines(raw)
+    const text = raw.map(uncomment)
     for (const step of steps(text)) {
       const action = step.action
       const version = step.inputs.version
@@ -232,7 +254,9 @@ export function toolPins(root = '.') {
       const go = step.inputs['go-version']
       if (action === 'actions/setup-go' && go && !expression(go.value)) {
         if (onLine(go.value)) goPin()
-        else at(file, go.line, `go-version ${go.value}, go.mod is on Go ${want}; pin ${want}.x`)
+        else if (go.value === 'stable' && vanity.has(step.line) && vanity.has(go.line)) {
+          // vanity-action helper regions intentionally use the latest stable Go
+        } else at(file, go.line, `go-version ${go.value}, go.mod is on Go ${want}; pin ${want}.x`)
       }
       const nodeVersion = step.inputs['node-version']
       if (action === 'actions/setup-node' && nodeVersion && !expression(nodeVersion.value)) node.push({ file, ...nodeVersion })

@@ -74,10 +74,6 @@ jobs:
         with:
           ref: refs/tags/${{ needs.tag.outputs.tag }}
           persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache: false
       # hub:links begin
       # hub:link:brew v1
       - name: Link Homebrew tap
@@ -128,6 +124,12 @@ jobs:
           link-file: .hub-links/skills.json
       # /hub:link:skills
       # hub:link:vanity v1
+      - name: Set up Go for vanity
+        if: ${{ !cancelled() }}
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
       - name: Link Go module
         id: vanity
         if: ${{ !cancelled() }}
@@ -322,7 +324,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: go.mod
+          go-version: stable
           cache: false
       - name: Mint the catalog token
         id: catalog

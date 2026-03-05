@@ -317,6 +317,69 @@ test('an action needs its tool in tools/go.mod', () => fixture({
   ])
 }))
 
+test('vanity hub regions may use go-version: stable, normal jobs still reject it', () => fixture({
+  '.github/workflows/hub.yml': `jobs:
+  hub-check:
+    steps:
+      # hub:check:vanity v1
+      - name: Set up Go for vanity
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      # /hub:check:vanity
+  links:
+    steps:
+      # hub:link:vanity v1
+      - name: Set up Go for vanity
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      # /hub:link:vanity
+  # hub:publish:vanity v1
+  vanity:
+    steps:
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: stable
+          cache: false
+  # /hub:publish:vanity
+`,
+}, ({ cwd }) => {
+  assert.deepEqual(toolPins(cwd).errors, [])
+}))
+
+test('go-version: stable still fails outside closed vanity hub regions and wrong versions still fail inside', () => fixture({
+  '.github/workflows/bad-vanity.yml': `jobs:
+  build:
+    steps:
+      - name: Set up Go environment
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version: stable
+  hub-check:
+    steps:
+      # hub:check:vanity v1
+      - name: Set up Go for vanity
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version: 1.26.x
+      # /hub:check:vanity
+      # hub:link:vanity v1
+      - name: Unclosed vanity region
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version: stable
+`,
+}, ({ cwd }) => {
+  assert.deepEqual(toolPins(cwd).errors, [
+    '.github/workflows/bad-vanity.yml:7: go-version stable, go.mod is on Go 1.27; pin 1.27.x',
+    '.github/workflows/bad-vanity.yml:14: go-version 1.26.x, go.mod is on Go 1.27; pin 1.27.x',
+    '.github/workflows/bad-vanity.yml:20: go-version stable, go.mod is on Go 1.27; pin 1.27.x',
+  ])
+}))
+
 test('a go.mod without a go line cannot be checked', () => fixture({ 'go.mod': 'module example.com/app\n' }, ({ run }) => {
   const result = run()
   assert.equal(result.status, 1)
