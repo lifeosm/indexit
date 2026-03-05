@@ -54,7 +54,6 @@ Browse your data and pass selected records to another tool. Each milestone cover
 > state: OPEN
 
 - [ ] [[IDX-21]] — ci: align workflow and tool checks with Typical Go
-- [ ] [[IDX-19]] — apple: browse and export Apple Health
 - [ ] [[IDX-22]] — apple: sync selected Health history from Octopus
 - [ ] [[IDX-23]] — docs: show what your data can do together
 
@@ -92,3 +91,5 @@ Browse your data and pass selected records to another tool. Each milestone cover
 > Dropped as no longer relevant or contrary to the product.
 >
 > state: CLOSED · stateReason: NOT_PLANNED, DUPLICATE
+
+- [x] [[IDX-19]] — apple: browse and export Apple Health

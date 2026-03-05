@@ -10,7 +10,7 @@ openIssueCount: 2
 closedIssueCount: 3
 dueOn: null
 createdAt: 2026-12-25T13:30:39Z
-updatedAt: 2026-12-26T18:18:02Z
+updatedAt: 2026-12-26T18:28:01Z
 closedAt: null
 ---
 
@@ -34,5 +34,5 @@ Delivery starts with v0.5.0.
 - [x] [[IDX-16]] — apple: browse and export Notes
 - [x] [[IDX-17]] — apple: browse and export Reminders
 - [x] [[IDX-18]] — apple: browse and export Voice Memos
-- [ ] [[IDX-19]] — apple: browse and export Apple Health
+- [x] [[IDX-19]] — apple: browse and export Apple Health
 - [ ] [[IDX-22]] — apple: sync selected Health history from Octopus

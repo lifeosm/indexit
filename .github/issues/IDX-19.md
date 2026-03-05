@@ -12,13 +12,13 @@ assignees:
 milestone: "[[IDX-M2]]"
 parent: null
 issueFields: {}
-state: OPEN
-stateReason: null
+state: CLOSED
+stateReason: NOT_PLANNED
 duplicateOf: null
 createdAt: 2026-12-25T13:31:13Z
-updatedAt: 2026-12-25T13:38:44Z
-lastEditedAt: 2026-12-25T13:38:44Z
-closedAt: null
+updatedAt: 2026-12-26T18:27:18Z
+lastEditedAt: 2026-12-26T18:27:11Z
+closedAt: 2026-12-26T18:27:18Z
 ---
 
 # apple: browse and export Apple Health
