@@ -10,13 +10,10 @@ is proven or moved into an issue; a release adds the checks it leaves open
 
 ### Apple exports
 
-- [ ] **Before shipping Octopus sync**, install a signed build on a physical
-  iPhone and pair it with the Mac receiver over the local network
-  ([IDX-22](issues/IDX-22.md)). Compare selected HealthKit history and a
-  subsequent change with the local indexit output. Interrupt a transfer,
-  reconnect, and verify that no duplicate appears. Revoke the pairing and
-  verify that further submissions are rejected. Reproduce failures with
-  synthetic records and keep personal values out of logs and issues.
+- [ ] **With an Octopus build that has HealthKit background delivery enabled**, verify
+  that a background wake sends an update to indexit on a physical iPhone
+  ([IDX-22](issues/IDX-22.md)). Check that the queue survives an unavailable
+  receiver or a locked HealthKit store. Keep personal values out of logs and issues.
 - [ ] **When an edited Voice Memo is available**, compare the same recording
   copied by indexit and dragged from Voice Memos to Finder
   ([IDX-18](issues/IDX-18.md)). Check the duration and listen at the cut
