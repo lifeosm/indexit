@@ -64,9 +64,6 @@ on:
       - 'skills/**'
     tags: [ 'v*' ]
 
-  schedule:
-    - cron: 0 7 1 * * # at 07:00 on day-of-month 1, UTC
-
   workflow_dispatch:
     inputs:
       reason:
@@ -232,7 +229,6 @@ jobs:
 
   hub-check:
     name: Hubs
-    if: github.repository == 'lifeosm/indexit'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -240,22 +236,13 @@ jobs:
           persist-credentials: false
       # hub:check begin
       # hub:check:brew v1
-      - name: Fetch the tap Formula
-        id: brew-formula
-        if: ${{ !cancelled() }}
-        shell: bash
-        run: |
-          curl --fail --silent --show-error --location --retry 3 \
-            https://raw.githubusercontent.com/octolab/homebrew-tap/main/Formula/indexit.rb \
-            --output "$RUNNER_TEMP/indexit.rb"
       - name: Check brew
-        if: ${{ !cancelled() && steps.brew-formula.outcome == 'success' }}
-        uses: octomation/brew-action@09afe1c368185ac211cbc136b3a7a9e9733420d0 # v0.4.0
+        if: ${{ !cancelled() }}
+        uses: octomation/brew-action@02c3a4ad112c73337c400a738c0672d131683615 # v0.5.0
         with:
           command: check
-          catalog-repository: octolab/homebrew-tap
+          event-file: ${{ github.event_path }}
           name: indexit
-          formula: ${{ runner.temp }}/indexit.rb
       # /hub:check:brew
       # hub:check:changelog v1
       - name: Find the newest stable release note
@@ -278,21 +265,21 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - name: Check changelog
         if: ${{ !cancelled() && steps.changelog-note.outputs.tag != '' }}
-        uses: octomation/changelog-action@1cf1b8e90ee61ee4738d890470eeff6db8a1467d # v0.5.0
+        uses: octomation/changelog-action@76d4071177d0a99efe8cc3e584a1cac0d59d0aa5 # v0.6.0
         with:
           command: check
+          event-file: ${{ github.event_path }}
           tag: ${{ steps.changelog-note.outputs.tag }}
-          catalog-repository: octolab/changelog
           notes-url: https://indexit.octolab.org/changelog/{tag}/
           thumb: docs/public/thumb.png
       # /hub:check:changelog
       # hub:check:install v1
       - name: Check install
         if: ${{ !cancelled() }}
-        uses: octomation/install-action@e9ae1af0278c55463413ce5d78d7c51d2f283d2c # v0.5.0
+        uses: octomation/install-action@c1f6e7e84fda32832e4e9ea0ec20ddca15bcd870 # v0.6.0
         with:
           command: check
-          catalog-repository: octolab/install
+          event-file: ${{ github.event_path }}
           version-command: indexit version
       # /hub:check:install
       # hub:check:skills v1
@@ -316,10 +303,10 @@ jobs:
           echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
       - name: Check skills
         if: ${{ !cancelled() && steps.skills-check.outputs.enabled == 'true' }}
-        uses: octomation/skills-action@8cd8de170494f02393883a29004dad44610858d4 # v0.5.0
+        uses: octomation/skills-action@5a07de8602c9db6258f7ff9df641c635677c15a1 # v0.6.0
         with:
           command: check
-          catalog-repository: octolab/skills
+          event-file: ${{ github.event_path }}
           tool: indexit
           platforms: macos linux
           embedded: true
@@ -334,10 +321,10 @@ jobs:
           cache: false
       - name: Check vanity
         if: ${{ !cancelled() }}
-        uses: octomation/vanity-action@cd04b0a8e3ae470179bdee3d89cc14a9ec5eebaf # v0.4.0
+        uses: octomation/vanity-action@d4f69ef39b6f3463c762a035594d705ad144cdd1 # v0.5.0
         with:
           command: check
-          catalog-repository: octolab/vanity
+          event-file: ${{ github.event_path }}
           packages: all
       # /hub:check:vanity
       # hub:check end

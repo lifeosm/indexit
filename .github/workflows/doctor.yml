@@ -120,17 +120,38 @@ jobs:
         run: |
           check() {
             local catalog=$1 variable=$2 token=$3
-            if [[ -n "$token" ]] && GH_TOKEN="$token" gh api --paginate \
-              "repos/$catalog/actions/organization-variables?per_page=100" \
-              | jq -se --arg variable "$variable" --arg id "$GITHUB_REPOSITORY_ID" \
-                --arg repository "$GITHUB_REPOSITORY" \
-                'any(.[].variables[]; .name == $variable and ((.value | fromjson | .[$id]) == $repository))' >/dev/null; then
-              printf '%s: admission verified via %s\n' "$catalog" "$variable"
-            else
-              printf '::error::%s does not admit %s through %s, or the App cannot read it\n' \
-                "$catalog" "$GITHUB_REPOSITORY" "$variable"
+            if [[ -z "$token" ]]; then
+              printf '::error::%s: App token was not minted for %s\n' "$catalog" "$variable"
               return 1
             fi
+            local vars
+            if ! vars=$(GH_TOKEN="$token" gh api --paginate "repos/$catalog/actions/organization-variables?per_page=100"); then
+              printf '::error::%s: cannot read organization variables for %s\n' "$catalog" "$variable"
+              return 1
+            fi
+            local raw
+            if ! raw=$(jq -sr --arg variable "$variable" '([.[].variables[] | select(.name == $variable) | .value] | first) // empty' <<< "$vars") || [[ -z "$raw" ]]; then
+              printf '::error::%s has no %s shared with it, or the App cannot read it\n' "$catalog" "$variable"
+              return 1
+            fi
+            local status
+            if ! status=$(jq -er --arg id "$GITHUB_REPOSITORY_ID" --arg repo "$GITHUB_REPOSITORY" '
+              if type == "object" and has($id) then
+                if (.[$id] | type) == "string" and (.[$id] | ascii_downcase) == ($repo | ascii_downcase) then "match" else "stale" end
+              else
+                empty
+              end
+            ' <<< "$raw" 2>/dev/null); then
+              printf '::error::%s does not admit %s (repository %s) through %s\n' \
+                "$catalog" "$GITHUB_REPOSITORY" "$GITHUB_REPOSITORY_ID" "$variable"
+              return 1
+            fi
+            if [[ "$status" == "stale" ]]; then
+              printf '::error title=%s::%s admits repository %s under a stale owner/repo label (expected %s); update the label in %s\n' \
+                "$variable" "$catalog" "$GITHUB_REPOSITORY_ID" "$GITHUB_REPOSITORY" "$variable"
+              return 1
+            fi
+            printf '%s: admission verified via %s\n' "$catalog" "$variable"
           }
           failed=0
           check "$TAP_REPOSITORY" PUB_BREW "$BREW_TOKEN" || failed=1

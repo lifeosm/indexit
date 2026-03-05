@@ -2,10 +2,10 @@
 
 | Workflow | Name | Runs on | Does |
 | --- | --- | --- | --- |
-| [ci](#ci) | Continuous integration | PR and push to main (Go files, config schema, `skills/`, release config), `v*` tag, monthly, manual | Lint, tests, coverage to Codecov, vulnerabilities, release config |
+| [ci](#ci) | Continuous integration | PR and push to main (Go files, config schema, `skills/`, release config), `v*` tag, manual | Lint, tests, coverage to Codecov, vulnerabilities, release config |
 | [cd](#cd) | Continuous delivery | `v*` tag, manual | Verify the tag, build the GitHub release and call Hubs for stable tags. A manual branch run builds a snapshot. |
 | [Hubs](#hubs) | Release channels | Called by CD, manual | Collect neighbor links and publish the Formula, changelog, installer, skill and module records |
-| [docs](#docs) | Documentation delivery | PR and push to main (`docs/`), monthly, manual, reusable | Build the site; deploy it to Pages from main |
+| [docs](#docs) | Documentation delivery | PR and push to main (`docs/`), manual, reusable | Build the site; deploy it to Pages from main |
 | [tools](#tools) | Tools validation | PR and push to main (tools and tool pin inputs), monthly, manual | Install the tools module, check generated code, tool versions and vulnerabilities |
 | [doctor](#doctor) | Repository doctor | daily, manual | Compare the repository with GitHub and explain fixes |
 | [caches](#caches) | Workflow caches cleanup | monthly, manual, reusable | Delete all Actions caches |
@@ -22,7 +22,7 @@ flowchart LR
   dev([developer]) -- PR / push main --> ci & docs & tools
   dev -- "git push --atomic origin main vX.Y.Z" --> hook{{pre-push hook}}
   hook -- tag --> cd & ci
-  cron([schedule]) --> ci & docs & tools & doctor & caches & runs & stale & warmup & pulls
+  cron([schedule]) --> tools & doctor & caches & runs & stale & warmup & pulls
   caches -- completed --> warmup
   dev -- PR closed --> pulls
   cd --> release[(GitHub release)] & tap[(Homebrew tap)] & catalog[(octolab/skills)] & modules[(octolab/vanity)]
@@ -97,18 +97,18 @@ flowchart LR
   `go.mod`, `tools/go.mod`, `tools/go.sum`, `Makefile`, `Taskfile`, the config schema and its test data, the
   agent skill in `skills/`, the README, changelog notes, public assets,
   the Hugs declaration, the lint or release configuration, the release
-  helpers or hooks, or the workflow itself; on `v*` tags; monthly; manually.
+  helpers or hooks, or the workflow itself; on `v*` tags; manually.
 - Every gate of the release runs here first: an untidy `go.mod`, a broken
   `.goreleaser.yml`, a broken release helper or hook, or a vulnerable
   dependency fails on main, not on the tag.
 - `vulns` scans the application only; tool vulnerabilities belong to [tools](#tools).
-- **Hubs** runs on the indexit repository with read access. It previews the
-  Formula, changelog record, installer, skill and module registration, and
-  checks catalog ownership where available. The changelog preview uses the
-  newest stable note and omits the optional Hugs thumbnail. These checks
-  use public catalog access. The publisher checks admission with its catalog token.
-  The skill preview is skipped for a release candidate. The normal skill
-  tests still run in CI.
+- **Hubs** runs pure, zero-network previews of the Homebrew, changelog,
+  installer, skill and Go module records from the workspace and
+  `github.event_path`, without fetching catalogs or checking admission.
+  The changelog preview checks the newest stable note and
+  `docs/public/thumb.png`. The doctor and publishers verify catalog
+  admission with their App tokens. The skill preview is skipped for a
+  release candidate; the normal skill tests still run in CI.
 - Codecov uses GitHub OIDC (`id-token: write`). The repository must be activated
   in Codecov; no `CODECOV_TOKEN` is needed.
 - PRs get no notification.
@@ -148,7 +148,7 @@ flowchart LR
 | Agent skill | The embedded skill for macOS and Linux in the catalog, compared by digest with the source at the tag. |
 | Go module | The vanity record and import discovery for the packages of `go.octolab.org/toolset/indexit`. |
 
-The OctoLab Releaser App mints one token per destination. Configure Contents write, Variables read and the matching `PUB_*` admission entry for the source repository ID. The Hubs job in CI previews records using public access. The doctor verifies admission with each App token. The publishers repeat admission before writing.
+The OctoLab Releaser App mints one token per destination. Configure Contents write, Variables read and the matching `PUB_*` admission entry for the source repository ID. The Hubs job in CI previews records locally with zero network calls. The doctor verifies admission and repository labels with each App token. The publishers repeat admission before writing.
 
 Retry a failed job from the original CD run with `gh run rerun <run-id> --failed`. A manual Hubs run takes an explicit stable `tag` or selects the newest stable release, with an optional `dry-run`. Pass `release-run-id` from CD when the tap lacks that version’s Formula and its artifact is still available. A repeated announcement keeps the existing record intact.
 
@@ -174,8 +174,8 @@ flowchart LR
 ```
 
 - Runs on PRs and pushes to main that touch `docs/`, `.github/settings.json`,
-  `release.mjs`, `Taskfile`, `bin/lib/` or the notify action; monthly;
-  manually; as a reusable workflow.
+  `release.mjs`, `Taskfile`, `bin/lib/` or the notify action; manually;
+  as a reusable workflow.
 - On main, `BASE_PATH` and `SITE_URL` come from the Pages configuration; PR
   previews take them from `.github/settings.json` (`release.mjs site-env`)
   and need no Pages access.
@@ -232,9 +232,11 @@ flowchart LR
   only that.
 - The workflow token cannot list secrets, so they show as `unverified` there;
   preflight checks the release credentials. Doctor mints a token for each
-  destination and verifies its publisher registry. Both changelogs must
-  admit the indexit repository ID through their own `PUB_CHANGELOG`.
-  Locally, `gh` sees the organization secrets shared with the repository.
+  destination and verifies its publisher registry: each catalog must admit the
+  repository ID through its `PUB_*` variable under the current `owner/repo`
+  label (a stale label fails the check). Both changelogs must admit the
+  indexit repository ID through their own `PUB_CHANGELOG`. Locally, `gh` sees
+  the organization secrets shared with the repository.
 
 ## caches
 

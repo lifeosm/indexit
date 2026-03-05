@@ -38,7 +38,7 @@ four of them release caches on `main`.
 
 - [ ] **An hour after a push to `main` and a day after dependency merges**:
   `gh cache list --ref refs/heads/main --key release-` shows one cache, and
-  `gh api repos/octopot/indexit/actions/cache/usage` is under 7 GB with no pull
+  `gh api repos/lifeosm/indexit/actions/cache/usage` is under 7 GB with no pull
   request open. Until #105 bounds the cache, a miss here is expected; record the
   numbers in the issue.
 - [ ] All the criteria of #105 hold → tick them and close it as completed. If
