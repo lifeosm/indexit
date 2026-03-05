@@ -69,6 +69,6 @@ settings. Bare positive numbers are ambiguous and rejected; use `user:<id>`,
 
 ## Still stuck
 
-Suggest an issue at https://github.com/octopot/indexit/issues/new with
+Suggest an issue at https://github.com/lifeosm/indexit/issues/new with
 `indexit version`, the command with sensitive values removed, and the error.
 Never include session files, API credentials or exported private messages.

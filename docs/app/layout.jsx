@@ -34,17 +34,17 @@ export default async function RootLayout({ children }) {
       </Head>
       <body>
         <Layout
-          navbar={<Navbar logo={<Wordmark />} projectLink="https://github.com/octopot/indexit" />}
+          navbar={<Navbar logo={<Wordmark />} projectLink="https://github.com/lifeosm/indexit" />}
           pageMap={withExportLinks(groupReleases(await getPageMap()))}
-          docsRepositoryBase="https://github.com/octopot/indexit/tree/main/docs"
+          docsRepositoryBase="https://github.com/lifeosm/indexit/tree/main/docs"
           footer={<Footer><div className="site-footer">
             <p className="footer-word"><Wordmark /></p>
-            <p><a href={`${siteUrl}llms.txt`}>llms.txt</a> <a href={`${siteUrl}feed.xml`}>Release feed</a> <a href="https://github.com/octopot/indexit">GitHub</a></p>
+            <p><a href={`${siteUrl}llms.txt`}>llms.txt</a> <a href={`${siteUrl}feed.xml`}>Release feed</a> <a href="https://github.com/lifeosm/indexit">GitHub</a></p>
             <p>MIT © {new Date().getFullYear()} <a href="https://www.octolab.org">OctoLab</a></p>
           </div></Footer>}
           search={null}
           copyPageButton={false}
-          feedback={{ content: 'Something unclear?', link: 'https://github.com/octopot/indexit/issues/new' }}
+          feedback={{ content: 'Something unclear?', link: 'https://github.com/lifeosm/indexit/issues/new' }}
           nextThemes={{ defaultTheme: 'system' }}
         >
           {children}

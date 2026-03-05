@@ -35,9 +35,9 @@ function structuredData(path, { title, description, date }) {
     '@type': 'SoftwareApplication', '@id': `${siteUrl}#indexit`, name: 'indexit', url: siteUrl,
     image: `${siteUrl}thumb.png`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'macOS, Linux', softwareVersion: latest.version,
     license: 'https://opensource.org/license/mit', offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
-    downloadUrl: `https://github.com/octopot/indexit/releases/tag/${latest.tag}`,
+    downloadUrl: `https://github.com/lifeosm/indexit/releases/tag/${latest.tag}`,
     author: { '@type': 'Organization', name: 'OctoLab', url: 'https://www.octolab.org' },
-    sameAs: ['https://github.com/octopot/indexit'],
+    sameAs: ['https://github.com/lifeosm/indexit'],
   }
   if (!path) return { '@context': 'https://schema.org', ...app, description }
   const section = path.startsWith('changelog/') ? ['Releases', 'changelog/'] : ['Docs', 'quick-start/']

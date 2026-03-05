@@ -64,14 +64,14 @@ Nothing here is stored in the repository, so a fresh repository or a fork needs 
    no webhook, Contents write and Variables read, installed
    on `octolab/homebrew-tap`, `octolab/changelog`, `octolab/skills`, `octolab/vanity`,
    `octolab/install` and `octopot/kamil.samigullin.info`. Save both as secrets of the
-   `octopot` organization available to this repository. The release itself
+   `lifeosm` organization available to this repository. The release itself
    uses the workflow token. `octolab/skills` registers the tool in its
    `ownership.yml`; the publisher verifies the repository through `PUB_SKILLS`.
 3. Branch protection of main: require signed commits; `.github/settings.yml`
    cannot set it.
 4. Activate the repository in Codecov; the upload uses OIDC, no `CODECOV_TOKEN`.
 5. Enable the workflows that were disabled by hand, after pushing the YAML that
-   should run: `gh workflow enable <file> -R octopot/indexit`. The doctor
+   should run: `gh workflow enable <file> -R lifeosm/indexit`. The doctor
    reports every workflow that is not active, except those that
    `workflows` in `.github/settings.json` keeps off on purpose, with the
    reason it prints: `cleanup.stale.yml` for now.

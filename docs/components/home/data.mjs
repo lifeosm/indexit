@@ -4,7 +4,7 @@ export const install = 'brew install --formula octolab/tap/indexit'
 
 export const statusLabel = { ready: 'Works today', building: 'In development', planned: 'Planned' }
 
-const ask = name => `https://github.com/octopot/indexit/issues/new?title=${encodeURIComponent(`source: ${name}`)}`
+const ask = name => `https://github.com/lifeosm/indexit/issues/new?title=${encodeURIComponent(`source: ${name}`)}`
 
 // In the order of the ports under the clouds.
 export const surfaces = [

@@ -8,6 +8,8 @@ import { siteUrl } from '../site.mjs'
 
 # Your first useful result
 
+Part of the [LifeOS](https://github.com/lifeosm) Data Governance series. Bring your personal data out of apps and into files you control.
+
 Start with [installation](#1-install-indexit) to try Apple Notes, Reminders, Voice Memos or Health without an account. To explore Telegram, you’ll need a Telegram account and your own API credentials.
 
 ## Start with your agent
@@ -42,10 +44,10 @@ Download the **v0.5.4** archive for your machine:
 
 | Platform | Download |
 | --- | --- |
-| macOS · Apple Silicon | [darwin-arm64](https://github.com/octopot/indexit/releases/download/v0.5.4/indexit_0.5.4_darwin-arm64.tar.gz) |
-| macOS · Intel | [darwin-amd64](https://github.com/octopot/indexit/releases/download/v0.5.4/indexit_0.5.4_darwin-amd64.tar.gz) |
-| Linux · x86-64 | [linux-amd64](https://github.com/octopot/indexit/releases/download/v0.5.4/indexit_0.5.4_linux-amd64.tar.gz) |
-| Linux · ARM64 | [linux-arm64](https://github.com/octopot/indexit/releases/download/v0.5.4/indexit_0.5.4_linux-arm64.tar.gz) |
+| macOS · Apple Silicon | [darwin-arm64](https://github.com/lifeosm/indexit/releases/download/v0.5.4/indexit_0.5.4_darwin-arm64.tar.gz) |
+| macOS · Intel | [darwin-amd64](https://github.com/lifeosm/indexit/releases/download/v0.5.4/indexit_0.5.4_darwin-amd64.tar.gz) |
+| Linux · x86-64 | [linux-amd64](https://github.com/lifeosm/indexit/releases/download/v0.5.4/indexit_0.5.4_linux-amd64.tar.gz) |
+| Linux · ARM64 | [linux-arm64](https://github.com/lifeosm/indexit/releases/download/v0.5.4/indexit_0.5.4_linux-arm64.tar.gz) |
 
 In the directory containing your download, extract the archive and install the binary. This example uses Linux x86-64; substitute your archive's filename:
 
@@ -57,7 +59,7 @@ export PATH="$HOME/.local/bin:$PATH"
 indexit version
 ```
 
-Add the `export PATH` line to your shell configuration to keep `indexit` available in new terminals. All archives and checksums are on the [v0.5.4 release page](https://github.com/octopot/indexit/releases/tag/v0.5.4).
+Add the `export PATH` line to your shell configuration to keep `indexit` available in new terminals. All archives and checksums are on the [v0.5.4 release page](https://github.com/lifeosm/indexit/releases/tag/v0.5.4).
 
 `install` is a standard macOS/Linux command that copies a file and sets its permissions. Here, `-m 755` makes the copied binary executable; it is not a package manager. The destination is your own `~/.local/bin`, so this step does not need `sudo`.
 

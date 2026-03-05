@@ -123,7 +123,7 @@ ${under('guide/reference/')}
 
 ${under('changelog/').split('\n')[0]}
 ${releases.slice(0, 3).map(link).join('\n')}
-- [Source code](https://github.com/octopot/indexit): MIT license
+- [Source code](https://github.com/lifeosm/indexit): MIT license
 `
 }
 

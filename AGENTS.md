@@ -175,7 +175,7 @@ Lead paragraph: what the release does, in terms of commands and results.
 
 [Explore messages →](/guide/telegram/messages/)
 
-**Upgrade:** on macOS, run `brew update` followed by `brew upgrade --formula octolab/tap/indexit`. For a manual installation, use a [vX.Y.Z release archive](https://github.com/octopot/indexit/releases/tag/vX.Y.Z). Run `indexit version` to check the installed version.
+**Upgrade:** on macOS, run `brew update` followed by `brew upgrade --formula octolab/tap/indexit`. For a manual installation, use a [vX.Y.Z release archive](https://github.com/lifeosm/indexit/releases/tag/vX.Y.Z). Run `indexit version` to check the installed version.
 ```
 
 - `date` is the day the release is published, in UTC.

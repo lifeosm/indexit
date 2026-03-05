@@ -30,7 +30,7 @@ For GitHub Pages:
 TARGET=static SITE_URL=https://indexit.octolab.org/ ./Taskfile docs build
 ```
 
-Static output is written to `docs/dist/`. `SITE_URL` is required; add `BASE_PATH=/indexit` only when hosting under a path, as on the default `octopot.github.io/indexit/`. The [Pages workflow](../.github/workflows/cd.docs.yml) supplies both: from the Pages configuration on main, from `.github/settings.json` for PR previews. Local development remains available while the static build runs.
+Static output is written to `docs/dist/`. `SITE_URL` is required; add `BASE_PATH=/indexit` only when hosting under a path, as on the default `lifeosm.github.io/indexit/`. The [Pages workflow](../.github/workflows/cd.docs.yml) supplies both: from the Pages configuration on main, from `.github/settings.json` for PR previews. Local development remains available while the static build runs.
 
 ## Edit the content
 
@@ -107,7 +107,7 @@ Dates come from `date` in the front matter of the release notes, the day the rel
 
 ## Change the domain
 
-The site is served from the custom domain `indexit.octolab.org`; `octopot.github.io/indexit/` redirects to it, keeping the path. The build bakes the domain into asset paths and metadata, and changing it in Settings → Pages triggers no rebuild. To change it:
+The site is served from the custom domain `indexit.octolab.org`; `lifeosm.github.io/indexit/` redirects to it, keeping the path. The build bakes the domain into asset paths and metadata, and changing it in Settings → Pages triggers no rebuild. To change it:
 
 1. Update `pages.cname` in [`.github/settings.json`](../.github/settings.json) (remove it for the default domain) and push.
 2. Change Settings → Pages → Custom domain to match.

@@ -6,6 +6,8 @@
 
 Export Telegram conversations, photos and files on macOS or Linux. On macOS, browse Apple Notes and Reminders and save selected notes or tasks as Markdown. Copy Voice Memos from your Mac library or a folder of recordings for transcription. Receive selected Apple Health records from the Octopus iPhone app. All five sources work with the bundled skill for coding agents.
 
+Part of the [LifeOS](https://github.com/lifeosm) Data Governance series. Bring your personal data out of apps and into files you control.
+
 ## Install
 
 On macOS with [Homebrew](https://brew.sh/):
@@ -15,7 +17,7 @@ brew install --formula octolab/tap/indexit
 indexit version
 ```
 
-For Linux or a manual installation, download a [v0.5.4 release archive](https://github.com/octopot/indexit/releases/tag/v0.5.4) for your platform. Ready-to-run binaries are available for macOS and Linux on `amd64` and `arm64`; Go is not required. See the [installation steps](docs/content/quick-start.mdx#1-install-indexit), including the [official installer](https://install.octolab.org/indexit).
+For Linux or a manual installation, download a [v0.5.4 release archive](https://github.com/lifeosm/indexit/releases/tag/v0.5.4) for your platform. Ready-to-run binaries are available for macOS and Linux on `amd64` and `arm64`; Go is not required. See the [installation steps](docs/content/quick-start.mdx#1-install-indexit), including the [official installer](https://install.octolab.org/indexit).
 
 ## Quick start
 
@@ -74,7 +76,7 @@ In fx, expand a message, press `/` to search its contents, or `@` to find a fiel
 To work on indexit itself, clone the repository and build it with Go 1.27 or newer:
 
 ```sh
-git clone https://github.com/octopot/indexit.git
+git clone https://github.com/lifeosm/indexit.git
 cd indexit
 go build -o ./bin/indexit .
 ./bin/indexit version

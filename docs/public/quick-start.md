@@ -23,7 +23,7 @@ brew install --formula octolab/tap/indexit
 indexit version
 ```
 
-Homebrew installs the latest release. If the user asks for a specific one, or has no Homebrew, use its archive. For v0.5.4: https://github.com/octopot/indexit/releases/tag/v0.5.4
+Homebrew installs the latest release. If the user asks for a specific one, or has no Homebrew, use its archive. For v0.5.4: https://github.com/lifeosm/indexit/releases/tag/v0.5.4
 
 Map `Darwin` to `darwin`, `Linux` to `linux`, `x86_64` to `amd64`, and `arm64` or `aarch64` to `arm64`. The four supported archives are:
 
@@ -32,7 +32,7 @@ Map `Darwin` to `darwin`, `Linux` to `linux`, `x86_64` to `amd64`, and `arm64` o
 - `indexit_0.5.4_linux-amd64.tar.gz`
 - `indexit_0.5.4_linux-arm64.tar.gz`
 
-Download the matching archive and `checksums.txt` from `https://github.com/octopot/indexit/releases/download/v0.5.4/`. Verify the archive's SHA-256 against its entry in `checksums.txt` using `shasum -a 256` on macOS or `sha256sum` on Linux. Stop if they differ. Extract in a temporary directory, then copy the binary into a user-owned directory on PATH. For Linux x86-64, after downloading and verifying:
+Download the matching archive and `checksums.txt` from `https://github.com/lifeosm/indexit/releases/download/v0.5.4/`. Verify the archive's SHA-256 against its entry in `checksums.txt` using `shasum -a 256` on macOS or `sha256sum` on Linux. Stop if they differ. Extract in a temporary directory, then copy the binary into a user-owned directory on PATH. For Linux x86-64, after downloading and verifying:
 
 ```sh
 tar -xzf indexit_0.5.4_linux-amd64.tar.gz

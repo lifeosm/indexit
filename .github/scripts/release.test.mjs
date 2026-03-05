@@ -23,7 +23,7 @@ function fixture(fn) {
   let extra = {}
   const run = (...args) => spawnSync(process.execPath, [script, ...args], {
     cwd, encoding: 'utf8',
-    env: { ...isolated, GITHUB_REPOSITORY: 'octopot/indexit', GITHUB_OUTPUT: '', OCTOLAB_RELEASER_CLIENT_ID: '', OCTOLAB_RELEASER_KEY: '', ...extra },
+    env: { ...isolated, GITHUB_REPOSITORY: 'lifeosm/indexit', GITHUB_OUTPUT: '', OCTOLAB_RELEASER_CLIENT_ID: '', OCTOLAB_RELEASER_KEY: '', ...extra },
   })
   const withEnv = (env) => { extra = env }
   try { fn({ cwd, settings, run, withEnv }) } finally { rmSync(cwd, { recursive: true, force: true }) }
@@ -31,12 +31,12 @@ function fixture(fn) {
 
 test('Pages preview resolves default and custom domains and rejects drift', () => fixture(({ settings, run }) => {
   settings()
-  assert.equal(run('pages', 'https://octopot.github.io/indexit/').status, 0)
-  assert.equal(run('pages', 'https://octopot.github.io/maintainer/').status, 1)
-  assert.equal(run('site-env').stdout, 'SITE_URL=https://octopot.github.io/indexit/\nBASE_PATH=/indexit\n')
+  assert.equal(run('pages', 'https://lifeosm.github.io/indexit/').status, 0)
+  assert.equal(run('pages', 'https://lifeosm.github.io/maintainer/').status, 1)
+  assert.equal(run('site-env').stdout, 'SITE_URL=https://lifeosm.github.io/indexit/\nBASE_PATH=/indexit\n')
   settings({ cname: 'indexit.example.com' })
   assert.equal(run('pages', 'https://indexit.example.com').status, 0)
-  assert.equal(run('pages', 'https://octopot.github.io/indexit/').status, 1)
+  assert.equal(run('pages', 'https://lifeosm.github.io/indexit/').status, 1)
   assert.equal(run('site-env').stdout, 'SITE_URL=https://indexit.example.com/\nBASE_PATH=\n')
 }))
 
@@ -46,11 +46,11 @@ test('release notes render site links but preserve code examples', () => fixture
   const note = join(cwd, 'docs/content/changelog/v9.9.9.md')
   writeFileSync(note, '---\ntitle: Example release\ndescription: Test note.\n---\n\n# Example release\n\n[Guide](/guide/telegram/messages/)\n\n```md\n[Example](/keep-this/)\n```\n')
   const output = join(cwd, 'rendered.md')
-  const result = run('render', 'v9.9.9', '--site-url', 'https://octopot.github.io/indexit/', '--out', output)
+  const result = run('render', 'v9.9.9', '--site-url', 'https://lifeosm.github.io/indexit/', '--out', output)
   assert.equal(result.status, 0, result.stderr)
   assert.equal(result.stdout, 'Example release\n')
   const text = readFileSync(output, 'utf8')
-  assert.match(text, /https:\/\/octopot.github.io\/indexit\/guide\/telegram\/messages\//)
+  assert.match(text, /https:\/\/lifeosm.github.io\/indexit\/guide\/telegram\/messages\//)
   assert.match(text, /\[Example\]\(\/keep-this\/\)/)
   assert.doesNotMatch(text, /# Example release|description:/)
   writeFileSync(note, '---\ntitle: Example release\ndescription: Test.\n---\n\n# Wrong title\n')

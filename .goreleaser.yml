@@ -21,7 +21,7 @@ brews:
     description: CLI for indexing personal data.
     license: MIT
     directory: Formula
-    homepage: https://github.com/octopot/indexit
+    homepage: https://github.com/lifeosm/indexit
     repository:
       owner: octolab
       name: homebrew-tap
