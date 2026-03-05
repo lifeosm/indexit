@@ -18,10 +18,12 @@ compatibility: >-
   and Automation permission. Voice Memos needs access to the local Mac
   library or a Finder export. All demos work offline on both platforms.
 metadata:
-  author: octopot
+  author: lifeosm
   version: "0.5.4"
   tool: indexit
   tool-version-range: ">=0.5.4 <0.6.0"
+  summary: Export Telegram chats, media and Apple Notes, Reminders, Voice Memos or Health with the indexit CLI.
+  platforms: macos linux
 ---
 
 # indexit
