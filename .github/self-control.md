@@ -4,7 +4,7 @@ Open checks that outlive a working session: things to look at later, decisions
 that are waiting, and follow-ups that still need an issue. Each item says when
 to look, what proves it and what to do if it fails. An item is removed once it
 is proven or moved into an issue; a release adds the checks it leaves open
-([AGENTS.md](../AGENTS.md#7-self-control-and-cleanup)).
+([release guide](releasing.md#6-self-control-and-cleanup)).
 
 ## Watch
 
