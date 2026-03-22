@@ -115,7 +115,7 @@ jobs:
       - name: Link Agent skill
         id: skills
         if: ${{ !cancelled() }}
-        uses: octomation/skills-action@5a07de8602c9db6258f7ff9df641c635677c15a1 # v0.6.0
+        uses: octomation/skills-action@3d2156e58aac7fc84006c62f1599812ed24a2c42 # v0.7.0
         with:
           command: link
           tag: ${{ needs.tag.outputs.tag }}
@@ -292,7 +292,7 @@ jobs:
       - name: Publish Agent skill
         id: skills
         if: success()
-        uses: octomation/skills-action@5a07de8602c9db6258f7ff9df641c635677c15a1 # v0.6.0
+        uses: octomation/skills-action@3d2156e58aac7fc84006c62f1599812ed24a2c42 # v0.7.0
         with:
           command: publish
           tag: ${{ needs.tag.outputs.tag }}
@@ -303,6 +303,7 @@ jobs:
           dry-run: ${{ inputs.dry-run || false }}
           platforms: macos linux
           embedded: true
+          binary-agents: codex claude-code
           guide: https://indexit.octolab.org/guide/agents/
       - name: Compare the published skill
         if: ${{ !inputs.dry-run }}
