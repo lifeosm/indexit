@@ -1,5 +1,6 @@
 export default {
   index: { title: 'All releases', theme: { toc: false, breadcrumb: false } },
+  'v0.6.0': 'v0.6.0 — Take the notes, leave the video.',
   'v0.5.4': 'v0.5.4 — Bring your health history home.',
   'v0.5.3': 'v0.5.3 — Bring your data home.',
   'v0.5.2': 'v0.5.2 — Voice Memos, ready to transcribe.',

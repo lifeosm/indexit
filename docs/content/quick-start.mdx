@@ -40,26 +40,26 @@ For Linux or a manual installation, use a ready-to-run archive below. Go is not 
 <details>
 <summary>Linux & manual installation</summary>
 
-Download the **v0.5.4** archive for your machine:
+Download the **v0.6.0** archive for your machine:
 
 | Platform | Download |
 | --- | --- |
-| macOS · Apple Silicon | [darwin-arm64](https://github.com/lifeosm/indexit/releases/download/v0.5.4/indexit_0.5.4_darwin-arm64.tar.gz) |
-| macOS · Intel | [darwin-amd64](https://github.com/lifeosm/indexit/releases/download/v0.5.4/indexit_0.5.4_darwin-amd64.tar.gz) |
-| Linux · x86-64 | [linux-amd64](https://github.com/lifeosm/indexit/releases/download/v0.5.4/indexit_0.5.4_linux-amd64.tar.gz) |
-| Linux · ARM64 | [linux-arm64](https://github.com/lifeosm/indexit/releases/download/v0.5.4/indexit_0.5.4_linux-arm64.tar.gz) |
+| macOS · Apple Silicon | [darwin-arm64](https://github.com/lifeosm/indexit/releases/download/v0.6.0/indexit_0.6.0_darwin-arm64.tar.gz) |
+| macOS · Intel | [darwin-amd64](https://github.com/lifeosm/indexit/releases/download/v0.6.0/indexit_0.6.0_darwin-amd64.tar.gz) |
+| Linux · x86-64 | [linux-amd64](https://github.com/lifeosm/indexit/releases/download/v0.6.0/indexit_0.6.0_linux-amd64.tar.gz) |
+| Linux · ARM64 | [linux-arm64](https://github.com/lifeosm/indexit/releases/download/v0.6.0/indexit_0.6.0_linux-arm64.tar.gz) |
 
 In the directory containing your download, extract the archive and install the binary. This example uses Linux x86-64; substitute your archive's filename:
 
 ```sh
-tar -xzf indexit_0.5.4_linux-amd64.tar.gz
+tar -xzf indexit_0.6.0_linux-amd64.tar.gz
 mkdir -p "$HOME/.local/bin"
 install -m 755 indexit "$HOME/.local/bin/indexit"
 export PATH="$HOME/.local/bin:$PATH"
 indexit version
 ```
 
-Add the `export PATH` line to your shell configuration to keep `indexit` available in new terminals. All archives and checksums are on the [v0.5.4 release page](https://github.com/lifeosm/indexit/releases/tag/v0.5.4).
+Add the `export PATH` line to your shell configuration to keep `indexit` available in new terminals. All archives and checksums are on the [v0.6.0 release page](https://github.com/lifeosm/indexit/releases/tag/v0.6.0).
 
 `install` is a standard macOS/Linux command that copies a file and sets its permissions. Here, `-m 755` makes the copied binary executable; it is not a package manager. The destination is your own `~/.local/bin`, so this step does not need `sudo`.
 
@@ -73,7 +73,7 @@ The installer detects your platform and checks the archive against the release's
 ```sh
 curl -fsSL https://install.octolab.org/indexit -o indexit-install.sh
 mkdir -p "$HOME/.local/bin"
-sh indexit-install.sh -b "$HOME/.local/bin" v0.5.4
+sh indexit-install.sh -b "$HOME/.local/bin" v0.6.0
 export PATH="$HOME/.local/bin:$PATH"
 indexit version
 ```
@@ -113,8 +113,6 @@ indexit apple memos show --demo --id m1
 
 Recording `m1` lasts 8 minutes and 12.5 seconds. The demo contains metadata only. See [Apple Voice Memos](/guide/apple/memos/) to copy audio from a Mac library or a folder of recordings for transcription.
 
-The next two steps are for Telegram.
-
 ## Try Apple Health
 
 ```sh
@@ -123,6 +121,18 @@ indexit apple health metrics --demo
 
 The demo shows fictional body mass, heart rate and sleep stages. Follow the [Apple Health guide](/guide/apple/health/) to pair Octopus with the local indexit dashboard and sync measurements from your iPhone.
 
+## Try an editable .it file
+
+Start in an empty directory. These commands work offline on macOS and Linux.
+
+```sh
+printf '# Interview\n' > index.md
+indexit box pack interview.it index.md
+printf 'Confirm the date.\n' | indexit box put interview.it - --name tasks.md
+indexit box cat interview.it tasks.md
+```
+
+Expect `Confirm the date.`. [Add a recording and work offline](/guide/box-workflows/) or [browse the commands](/guide/box/).
 
 ## 2. Add your Telegram credentials
 
