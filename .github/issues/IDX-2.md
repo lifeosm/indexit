@@ -3,7 +3,7 @@ code: IDX-2
 id: I_kwDOSVi84s8AAAABOSEa6Q
 databaseId: 5253438185
 number: 79
-url: https://github.com/octopot/indexit/issues/79
+url: https://github.com/lifeosm/indexit/issues/79
 title: "auth: QR login as a working path when phone codes are not delivered"
 issueType: Feature
 labels:
@@ -20,7 +20,7 @@ state: CLOSED
 stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-08-26T04:46:42Z
-updatedAt: 2026-10-04T13:03:03Z
+updatedAt: 2026-12-27T10:28:03Z
 lastEditedAt: 2026-10-04T13:03:03Z
 closedAt: 2026-08-26T04:46:52Z
 ---

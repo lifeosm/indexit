@@ -3,7 +3,7 @@ code: IDX-5
 id: I_kwDOSVi84s8AAAABR_1hCw
 databaseId: 5502755083
 number: 102
-url: https://github.com/octopot/indexit/issues/102
+url: https://github.com/lifeosm/indexit/issues/102
 title: "ci/cd: restore HTTPS and Go module discovery for go.octolab.org"
 issueType: null
 labels:
@@ -76,7 +76,7 @@ GOMODCACHE="$(mktemp -d)" GOPROXY=direct GOINSECURE= GOSUMDB=sum.golang.org \
 - Repairing the independent `github.com/caarlos0/go-shellwords@v1.0.12` download failure in tools installation.
 - Upgrading Go tools or application dependencies, or requiring unrelated workflow stages to pass before accepting domain recovery.
 
-<!-- 2026-09-24T15:39Z https://github.com/octopot/indexit/issues/102#issuecomment-5817271097
+<!-- 2026-09-24T15:39Z https://github.com/lifeosm/indexit/issues/102#issuecomment-5817271097
 Status 2026-09-24.
 
 Cause: GitHub Pages served its default `*.github.io` certificate for `go.octolab.org`; the custom domain and HTTPS were restored outside this repository (Pages settings re-checked). Current certificate: Let's Encrypt, `CN=go.octolab.org`, valid until 2026-12-18.

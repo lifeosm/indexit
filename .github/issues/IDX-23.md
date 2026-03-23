@@ -3,7 +3,7 @@ code: IDX-23
 id: I_kwDOSVi84s8AAAABsthWYA
 databaseId: 7295489632
 number: 180
-url: https://github.com/octopot/indexit/issues/180
+url: https://github.com/lifeosm/indexit/issues/180
 title: "docs: show what your data can do together"
 issueType: Feature
 labels: []
@@ -16,7 +16,7 @@ state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2026-12-26T18:18:06Z
-updatedAt: 2026-12-26T18:18:06Z
+updatedAt: 2026-12-27T10:28:03Z
 lastEditedAt: null
 closedAt: null
 ---

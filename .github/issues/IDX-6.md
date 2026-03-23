@@ -3,7 +3,7 @@ code: IDX-6
 id: I_kwDOSVi84s8AAAABSmBHNQ
 databaseId: 5542790965
 number: 105
-url: https://github.com/octopot/indexit/issues/105
+url: https://github.com/lifeosm/indexit/issues/105
 title: "ci/cd: keep one bounded release build cache on the default branch"
 issueType: null
 labels:
@@ -65,7 +65,7 @@ Read the `cd` run in the month of its tag: the runs cleanup deletes it on day 2 
 - Splitting the build across runners (GoReleaser Pro `partial`, or a matrix of `--single-target` builds with a prebuilt shim): revisit only for a target a hosted Linux runner cannot build.
 - The same ceiling in `make go-dist-check`, which is generated from `octomation/makefiles`.
 
-<!-- 2026-09-24T15:56Z https://github.com/octopot/indexit/issues/105#issuecomment-5817549098
+<!-- 2026-09-24T15:56Z https://github.com/lifeosm/indexit/issues/105#issuecomment-5817549098
 Status 2026-09-24: the split is parked; a warm build cache comes first.
 
 Why: the release job almost always cross-compiled cold. setup-go restores only on an exact key (it hashed `go.sum` + `tools/go.sum`), warmup never produced that key, and the monthly cleanup drops everything. Locally, one target cold takes 21s and 4.3 GB RSS; warm with only `-X` ldflags changed, 1.6s and 0.6 GB. With a warm cache, four parallel targets fit the runner easily.
@@ -84,7 +84,7 @@ How to decide, on the next tag (baseline v0.1.0, run 35891180728: job 9m14s, "bu
 If all three hold, close this issue as not planned. If 2 fails with a matched key, reopen the split.
 -->
 
-<!-- 2026-11-22T18:37Z https://github.com/octopot/indexit/issues/105#issuecomment-7083753548
+<!-- 2026-11-22T18:38Z https://github.com/lifeosm/indexit/issues/105#issuecomment-7083753548
 **2026-11-22: the description is reworded around what GitHub's cache data shows.**
 
 - Release speed is no longer the problem. v0.4.1 restored a cache from `main` by prefix and built the binaries in 21 s at `--parallelism 2`, and no cold release has run out of memory since 2026-09-22.

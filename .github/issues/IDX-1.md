@@ -3,7 +3,7 @@ code: IDX-1
 id: I_kwDOSVi84s8AAAABOSBR_Q
 databaseId: 5253386749
 number: 78
-url: https://github.com/octopot/indexit/issues/78
+url: https://github.com/lifeosm/indexit/issues/78
 title: "proxy: support MTProto proxies as a SOCKS5 replacement"
 issueType: Feature
 labels:
@@ -20,7 +20,7 @@ state: CLOSED
 stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-08-26T04:36:39Z
-updatedAt: 2026-10-04T13:03:00Z
+updatedAt: 2026-12-27T10:28:03Z
 lastEditedAt: 2026-10-04T13:03:00Z
 closedAt: 2026-08-26T04:52:07Z
 ---

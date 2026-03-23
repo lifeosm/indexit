@@ -3,7 +3,7 @@ code: IDX-16
 id: I_kwDOSVi84s8AAAABsWx-ug
 databaseId: 7271644858
 number: 174
-url: https://github.com/octopot/indexit/issues/174
+url: https://github.com/lifeosm/indexit/issues/174
 title: "apple: browse and export Notes"
 issueType: Feature
 labels: []
@@ -16,7 +16,7 @@ state: CLOSED
 stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-12-25T13:31:00Z
-updatedAt: 2026-12-25T16:16:35Z
+updatedAt: 2026-12-27T10:28:03Z
 lastEditedAt: 2026-12-25T16:16:35Z
 closedAt: 2026-12-25T16:14:52Z
 ---

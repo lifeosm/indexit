@@ -3,7 +3,7 @@ code: IDX-M1
 id: MI_kwDOSVi84s4BExLM
 databaseId: 18027212
 number: 1
-url: https://github.com/octopot/indexit/milestone/1
+url: https://github.com/lifeosm/indexit/milestone/1
 title: "M1: Export Telegram chats and look up profiles"
 state: OPEN
 openIssueCount: 1

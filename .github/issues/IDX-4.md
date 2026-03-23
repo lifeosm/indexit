@@ -3,7 +3,7 @@ code: IDX-4
 id: I_kwDOSVi84s8AAAABOSddOw
 databaseId: 5253848379
 number: 81
-url: https://github.com/octopot/indexit/issues/81
+url: https://github.com/lifeosm/indexit/issues/81
 title: "fetch: download message media from a dialog or topic"
 issueType: Feature
 labels:
@@ -20,7 +20,7 @@ state: CLOSED
 stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-08-26T06:01:20Z
-updatedAt: 2026-10-04T13:03:08Z
+updatedAt: 2026-12-27T10:28:03Z
 lastEditedAt: 2026-10-04T13:03:08Z
 closedAt: 2026-09-18T11:54:44Z
 ---
@@ -62,7 +62,7 @@ The practical case is a photo archive kept as one forum topic per trip. Today th
 
 Run against a real forum topic holding 43 photos and compare the file count, the byte sizes and the visible frames with the official client; run it twice to confirm the second pass is a no-op.
 
-<!-- 2026-09-18T11:54Z https://github.com/octopot/indexit/issues/81#issuecomment-5799589130
+<!-- 2026-09-23T17:27Z https://github.com/lifeosm/indexit/issues/81#issuecomment-5799589130
 Implemented in `internal/telegram/media.go` (`FetchMedia`, building
 `InputPhotoFileLocation`/`InputDocumentFileLocation`, picking the largest photo
 size, file naming), `model.MediaRecord` and the `fetch media` command. The

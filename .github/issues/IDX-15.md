@@ -3,7 +3,7 @@ code: IDX-15
 id: I_kwDOSVi84s8AAAABhiR1yQ
 databaseId: 6545503689
 number: 148
-url: https://github.com/octopot/indexit/issues/148
+url: https://github.com/lifeosm/indexit/issues/148
 title: "test: make the dashboard and stats tests independent of the clock and the disk"
 issueType: null
 labels:

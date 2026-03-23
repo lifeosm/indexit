@@ -6,7 +6,7 @@ number: null
 url: null
 owner:
   id: null
-  login: "octopot"
+  login: "lifeosm"
   type: Organization
 title: "Data sources"
 shortDescription: "Browse and export Telegram and Apple data for notes and processing pipelines."
@@ -56,7 +56,6 @@ Browse your data and pass selected records to another tool. Each milestone cover
 - [ ] [[IDX-21]] — ci: align workflow and tool checks with Typical Go
 - [ ] [[IDX-22]] — apple: sync selected Health history from Octopus
 - [ ] [[IDX-23]] — docs: show what your data can do together
-- [ ] [[IDX-20]] — box: edit .it containers and reconcile media projections
 
 ## Idle
 
@@ -86,6 +85,7 @@ Browse your data and pass selected records to another tool. Each milestone cover
 - [x] [[IDX-16]] — apple: browse and export Notes
 - [x] [[IDX-17]] — apple: browse and export Reminders
 - [x] [[IDX-18]] — apple: browse and export Voice Memos
+- [x] [[IDX-20]] — box: edit .it containers and reconcile media projections
 
 ## Won't do
 

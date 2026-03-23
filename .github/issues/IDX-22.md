@@ -3,7 +3,7 @@ code: IDX-22
 id: I_kwDOSVi84s8AAAABsthSZQ
 databaseId: 7295488613
 number: 179
-url: https://github.com/octopot/indexit/issues/179
+url: https://github.com/lifeosm/indexit/issues/179
 title: "apple: sync selected Health history from Octopus"
 issueType: Feature
 labels: []
@@ -16,7 +16,7 @@ state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2026-12-26T18:18:01Z
-updatedAt: 2026-12-26T18:18:02Z
+updatedAt: 2026-12-27T10:28:03Z
 lastEditedAt: null
 closedAt: null
 ---

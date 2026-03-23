@@ -3,7 +3,7 @@ code: IDX-7
 id: I_kwDOSVi84s8AAAABUksSzA
 databaseId: 5675619020
 number: 108
-url: https://github.com/octopot/indexit/issues/108
+url: https://github.com/lifeosm/indexit/issues/108
 title: "ci/cd: sign the Cask commits in the Homebrew tap"
 issueType: null
 labels:
@@ -62,7 +62,7 @@ The same tap receives octomation/maintainer releases, so the decision applies to
 - [x] `release.mjs preflight` and `doctor` check the new credentials and say how to create them.
 - [x] `.github/workflows/README.md` documents the secrets.
 
-<!-- 2026-10-02T09:28Z https://github.com/octopot/indexit/issues/108#issuecomment-5949368603
+<!-- 2026-10-02T09:37Z https://github.com/lifeosm/indexit/issues/108#issuecomment-5949368603
 Experiment 1: `use_github_app_token: true` with the personal access token. Did not work.
 
 The flag only drops the committer from the contents API call, so it looked worth a try without a GitHub App: if GitHub filled in the committer itself, it might sign the commit as it does for web edits. v0.1.2 shipped with the flag ([84974f5](https://github.com/octopot/indexit/commit/84974f5), [run 36988933044](https://github.com/octopot/indexit/actions/runs/36988933044)) and `HOMEBREW_TAP_TOKEN` unchanged.
@@ -83,7 +83,7 @@ GitHub took both author and committer from the token owner and did not sign. A s
 Conclusion: a user token is not enough; the flag needs a GitHub App installation token. Next: a GitHub App installed on octolab/homebrew-tap, a token from `actions/create-github-app-token` in `cd.yml`, the flag stays.
 -->
 
-<!-- 2026-10-02T09:59Z https://github.com/octopot/indexit/issues/108#issuecomment-5949807079
+<!-- 2026-10-02T09:59Z https://github.com/lifeosm/indexit/issues/108#issuecomment-5949807079
 Experiment 2: GitHub App installation token. Preparation done, awaiting the first run.
 
 **The App.** [OctoLab Releaser](https://github.com/organizations/octolab/settings/apps/octolab-releaser) (`octolab-releaser`, app ID 5161111), owned by octolab: no webhook events, repository permissions Contents: write and Metadata: read. Its Client ID and a private key are stored as Actions secrets `HOMEBREW_TAP_APP_CLIENT_ID` and `HOMEBREW_TAP_APP_KEY`, next to the old `HOMEBREW_TAP_TOKEN`.
@@ -107,13 +107,13 @@ Checked locally: `goreleaser check`, `cue vet`, `actionlint`, and `preflight` wi
 The PAT `HOMEBREW_TAP_TOKEN` stays: octomation/maintainer still pushes its Cask and formula with it and moves to the App separately.
 -->
 
-<!-- 2026-10-02T10:12Z https://github.com/octopot/indexit/issues/108#issuecomment-5950060132
+<!-- 2026-10-02T10:12Z https://github.com/lifeosm/indexit/issues/108#issuecomment-5950060132
 The App is installed on octolab/homebrew-tap only (`repository_selection: selected`, Contents: write, Metadata: read), and the workflows landed in ff367f5. [Doctor run 36994117563](https://github.com/octopot/indexit/actions/runs/36994117563) on that commit passed "Check release secrets" and "Mint the tap token": the secrets are set and the App can get a write token for the tap.
 
 Left for the acceptance: the Cask commit of the next release is `verified: true`, authored by `octolab-releaser[bot]`.
 -->
 
-<!-- 2026-10-04T18:48Z https://github.com/octopot/indexit/issues/108#issuecomment-5983235237
+<!-- 2026-10-04T18:49Z https://github.com/lifeosm/indexit/issues/108#issuecomment-5983235237
 v0.2.0 shipped with the App token, and its Cask commit is signed: every acceptance criterion holds.
 
 ```text

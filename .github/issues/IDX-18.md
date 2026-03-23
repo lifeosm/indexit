@@ -3,7 +3,7 @@ code: IDX-18
 id: I_kwDOSVi84s8AAAABsWyIJg
 databaseId: 7271647270
 number: 176
-url: https://github.com/octopot/indexit/issues/176
+url: https://github.com/lifeosm/indexit/issues/176
 title: "apple: browse and export Voice Memos"
 issueType: Feature
 labels: []
@@ -16,7 +16,7 @@ state: CLOSED
 stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-12-25T13:31:08Z
-updatedAt: 2026-12-25T18:02:08Z
+updatedAt: 2026-12-27T10:28:03Z
 lastEditedAt: 2026-12-25T18:02:00Z
 closedAt: 2026-12-25T18:02:08Z
 ---

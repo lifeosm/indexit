@@ -3,7 +3,7 @@ code: IDX-17
 id: I_kwDOSVi84s8AAAABsWyDdQ
 databaseId: 7271646069
 number: 175
-url: https://github.com/octopot/indexit/issues/175
+url: https://github.com/lifeosm/indexit/issues/175
 title: "apple: browse and export Reminders"
 issueType: Feature
 labels: []
@@ -16,7 +16,7 @@ state: CLOSED
 stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-12-25T13:31:04Z
-updatedAt: 2026-12-25T17:15:55Z
+updatedAt: 2026-12-27T10:28:03Z
 lastEditedAt: 2026-12-25T17:15:55Z
 closedAt: 2026-12-25T17:14:54Z
 ---

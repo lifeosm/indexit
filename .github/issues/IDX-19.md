@@ -3,7 +3,7 @@ code: IDX-19
 id: I_kwDOSVi84s8AAAABsWyMtg
 databaseId: 7271648438
 number: 177
-url: https://github.com/octopot/indexit/issues/177
+url: https://github.com/lifeosm/indexit/issues/177
 title: "apple: browse and export Apple Health"
 issueType: Feature
 labels: []
@@ -16,7 +16,7 @@ state: CLOSED
 stateReason: NOT_PLANNED
 duplicateOf: null
 createdAt: 2026-12-25T13:31:13Z
-updatedAt: 2026-12-26T18:27:18Z
+updatedAt: 2026-12-27T10:28:03Z
 lastEditedAt: 2026-12-26T18:27:11Z
 closedAt: 2026-12-26T18:27:18Z
 ---

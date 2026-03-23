@@ -3,7 +3,7 @@ code: IDX-13
 id: I_kwDOSVi84s8AAAABZCw_pQ
 databaseId: 5975588773
 number: 131
-url: https://github.com/octopot/indexit/issues/131
+url: https://github.com/lifeosm/indexit/issues/131
 title: "service: keep photographs of posts from other platforms"
 issueType: Feature
 labels: []
@@ -16,7 +16,7 @@ state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2026-10-22T08:11:29Z
-updatedAt: 2026-10-22T08:11:51Z
+updatedAt: 2026-12-27T10:28:03Z
 lastEditedAt: null
 closedAt: null
 ---
@@ -59,7 +59,7 @@ $ curl -fsS -o /dev/null -w '%{http_code}\n' http://indexit.localhost:17840/prev
 - Videos and documents.
 - Pictures or source addresses brought from outside indexit.
 
-<!-- 2026-10-22T07:08Z https://github.com/octopot/indexit/issues/131#issuecomment-6336013769
+<!-- 2026-10-22T08:11Z https://github.com/lifeosm/indexit/issues/131#issuecomment-6336013769
 Owner's correction of the original request, which proposed `POST /api/v1/register` taking a picture's source address from the consumer and saving it on the first request:
 
 - indexit ships its platforms and does not extend itself from outside requests: support comes from inside, a fetcher and a resolver per platform, so the register endpoint and «a consumer brings the source address» are gone. It would also have been the service's first endpoint other than GET and HEAD, reachable by a simple cross-origin POST from any page open in the browser, with the service downloading whatever address it is given.

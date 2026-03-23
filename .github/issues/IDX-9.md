@@ -3,7 +3,7 @@ code: IDX-9
 id: I_kwDOSVi84s8AAAABXrRFwA
 databaseId: 5883839936
 number: 122
-url: https://github.com/octopot/indexit/issues/122
+url: https://github.com/lifeosm/indexit/issues/122
 title: "fetch: describe users and bots as peer cards"
 issueType: Feature
 labels:
@@ -20,7 +20,7 @@ state: CLOSED
 stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-10-16T12:05:08Z
-updatedAt: 2026-10-18T13:38:26Z
+updatedAt: 2026-12-27T10:28:03Z
 lastEditedAt: 2026-10-18T13:37:56Z
 closedAt: 2026-10-18T13:38:26Z
 ---
@@ -66,6 +66,6 @@ $ indexit telegram fetch peer @example_person @example_bot
 - What the profile means only to this account: blocked, notification settings, the private note, read dates.
 - Messages of the personal channel: that is `fetch messages`.
 
-<!-- 2026-10-18T13:38Z https://github.com/octopot/indexit/issues/122#issuecomment-6250577943
+<!-- 2026-10-18T13:38Z https://github.com/lifeosm/indexit/issues/122#issuecomment-6250577943
 Shipped in [v0.2.2](https://github.com/octopot/indexit/releases/tag/v0.2.2) and verified on a live account: a user card with bio, names and personal channel; @BotFather and the cached user:93372553 both as peer_type bot with description and commands; the ownerless cache reset with a warning on the first fetch; verified=session afterwards; auth status shows the cache owner.
 -->

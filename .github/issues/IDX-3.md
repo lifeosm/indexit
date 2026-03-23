@@ -3,7 +3,7 @@ code: IDX-3
 id: I_kwDOSVi84s8AAAABOSdbLw
 databaseId: 5253847855
 number: 80
-url: https://github.com/octopot/indexit/issues/80
+url: https://github.com/lifeosm/indexit/issues/80
 title: "fetch: list forum topics of a dialog"
 issueType: Feature
 labels:
@@ -20,7 +20,7 @@ state: CLOSED
 stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-08-26T06:01:14Z
-updatedAt: 2026-10-04T13:03:05Z
+updatedAt: 2026-12-27T10:28:03Z
 lastEditedAt: 2026-10-04T13:03:05Z
 closedAt: 2026-09-18T11:53:43Z
 ---
@@ -57,7 +57,7 @@ This is milestone task 2.1 of the PoC plan.
 
 Run against a real forum supergroup and compare the emitted titles and IDs with what the official client shows; feed one emitted `topic_id` into `fetch messages` and confirm the same history comes back as with a pasted link.
 
-<!-- 2026-09-18T11:53Z https://github.com/octopot/indexit/issues/80#issuecomment-5799588456
+<!-- 2026-09-23T17:27Z https://github.com/lifeosm/indexit/issues/80#issuecomment-5799588456
 Implemented in `internal/telegram/topics.go` (`FetchTopics`, walking
 `messages.getForumTopics`), `mapper.Topic`, `model.TopicRecord` and the
 `fetch topics` command in `internal/command/telegram/fetch.go`. The method joined

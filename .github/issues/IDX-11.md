@@ -3,7 +3,7 @@ code: IDX-11
 id: I_kwDOSVi84s8AAAABZCw32A
 databaseId: 5975586776
 number: 129
-url: https://github.com/octopot/indexit/issues/129
+url: https://github.com/lifeosm/indexit/issues/129
 title: "service: save photographs lazily, from their URLs alone"
 issueType: Feature
 labels: []
@@ -16,7 +16,7 @@ state: CLOSED
 stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-10-22T08:11:21Z
-updatedAt: 2026-12-25T13:49:47Z
+updatedAt: 2026-12-27T10:28:03Z
 lastEditedAt: 2026-10-22T10:02:23Z
 closedAt: 2026-10-22T09:55:17Z
 ---
@@ -88,7 +88,7 @@ Dashboard, compatibility and docs:
 - Photographs of web page previews and images sent as documents.
 - Saving photographs ahead of the first request.
 
-<!-- 2026-10-22T07:08Z https://github.com/octopot/indexit/issues/129#issuecomment-6336011588
+<!-- 2026-10-22T08:11Z https://github.com/lifeosm/indexit/issues/129#issuecomment-6336011588
 Owner's notes, against the code at v0.3.1:
 
 - The state is the `sources/` record of `preview.Store.Save`, written from the preview writer of `fetch`. The service reads it on the first request for the access hash (`source metadata unavailable; fetch the message again` without it). Basic groups and the account itself need no hash; channels and users do.
@@ -97,7 +97,7 @@ Owner's notes, against the code at v0.3.1:
 - #130 and #131 rely on this: a platform URL should cost nothing until opened, and an album lookup should not need a guard against registering neighbours.
 -->
 
-<!-- 2026-10-22T07:59Z https://github.com/octopot/indexit/issues/129#issuecomment-6336012336
+<!-- 2026-10-22T08:11Z https://github.com/lifeosm/indexit/issues/129#issuecomment-6336012336
 Design agreed with a review by Fable 5.1 and gpt-6-astra (high), checked against the code at v0.3.1 and gotd v0.162:
 
 - Channel ID, message ID within a channel and photo ID are the same for every account, so the URL can be account-free. In private chats and basic groups message IDs are per account; they have no message link either, and the owner keeps them out of the service for good.
@@ -107,6 +107,6 @@ Design agreed with a review by Fable 5.1 and gpt-6-astra (high), checked against
 - Writing to a cloud folder: gpt-6-astra proposed a local temporary file, a copy and a SHA-256 sidecar; the simpler recipe with a temporary file next to the target and a JPEG check was chosen. Keeping the URLs given before working, proposed by both as a new URL version beside the old one, was dropped by the owner: v0, a single user.
 -->
 
-<!-- 2026-10-22T13:05Z https://github.com/octopot/indexit/issues/129#issuecomment-6337604735
+<!-- 2026-10-22T09:37Z https://github.com/lifeosm/indexit/issues/129#issuecomment-6337604735
 Implemented and staged with #130, reviewed by Fable 5.1 and gpt-6-astra (xhigh) in three rounds. Open until the release commit: the v0.4.0 note says that notes made before have to be made again (draft ready). Two choices on the way: a download takes one of 64 shared lock files of this computer, so nothing is kept per picture; where a filesystem has no hard links, publishing falls back to a rename after a look, which only another computer saving the same photograph, with the same bytes, can race.
 -->

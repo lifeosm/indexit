@@ -3,7 +3,7 @@ code: IDX-8
 id: I_kwDOSVi84s8AAAABU7ZCKg
 databaseId: 5699420714
 number: 109
-url: https://github.com/octopot/indexit/issues/109
+url: https://github.com/lifeosm/indexit/issues/109
 title: "fetch: describe channels, groups and invite links as peer cards"
 issueType: Feature
 labels:
@@ -20,7 +20,7 @@ state: CLOSED
 stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-10-04T12:47:22Z
-updatedAt: 2026-12-25T13:31:47Z
+updatedAt: 2026-12-27T10:28:03Z
 lastEditedAt: 2026-12-25T13:31:47Z
 closedAt: 2026-10-04T13:29:53Z
 ---

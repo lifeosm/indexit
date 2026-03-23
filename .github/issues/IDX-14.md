@@ -3,7 +3,7 @@ code: IDX-14
 id: I_kwDOSVi84s8AAAABg_Lx6w
 databaseId: 6508704235
 number: 147
-url: https://github.com/octopot/indexit/issues/147
+url: https://github.com/lifeosm/indexit/issues/147
 title: "vault: index notes by filters and serve the index"
 issueType: Feature
 labels: []
@@ -16,7 +16,7 @@ state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2026-11-20T09:30:44Z
-updatedAt: 2026-11-20T09:59:39Z
+updatedAt: 2026-12-27T10:28:03Z
 lastEditedAt: 2026-11-20T09:59:39Z
 closedAt: null
 ---

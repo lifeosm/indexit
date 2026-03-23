@@ -3,7 +3,7 @@ code: IDX-10
 id: I_kwDOSVi84s8AAAABZCwzyg
 databaseId: 5975585738
 number: 128
-url: https://github.com/octopot/indexit/issues/128
+url: https://github.com/lifeosm/indexit/issues/128
 title: "fetch: keep the author's formatting of message text"
 issueType: Feature
 labels: []
@@ -16,7 +16,7 @@ state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2026-10-22T08:11:17Z
-updatedAt: 2026-12-25T13:49:44Z
+updatedAt: 2026-12-27T10:28:03Z
 lastEditedAt: null
 closedAt: null
 ---
@@ -52,7 +52,7 @@ $ indexit telegram fetch message https://t.me/example_channel/11
 - Downloading custom emoji pictures.
 - Entities of service messages and of poll texts.
 
-<!-- 2026-10-22T07:08Z https://github.com/octopot/indexit/issues/128#issuecomment-6336010803
+<!-- 2026-10-22T08:11Z https://github.com/lifeosm/indexit/issues/128#issuecomment-6336010803
 Owner's notes on the criteria, against the code at v0.3.1:
 
 - Unknown future types: gotd decodes a response against the layer it was generated for, and an entity constructor it does not know fails the whole response (`unable to decode MessageEntityClass: unexpected id`), so indexit never sees such an entity. The criterion now promises every type of the built-in layer instead; a test that enumerates the implementations of `MessageEntityClass` keeps any of them from being dropped, and naming by constructor picks up new types with a gotd upgrade. gotd v0.162 already knows more than the motivation lists: `formatted_date`, `diff_insert`, `diff_replace`, `diff_delete`, `box`.

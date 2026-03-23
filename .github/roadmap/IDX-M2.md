@@ -3,11 +3,11 @@ code: IDX-M2
 id: MI_kwDOSVi84s4BP9T7
 databaseId: 20960507
 number: 2
-url: https://github.com/octopot/indexit/milestone/2
+url: https://github.com/lifeosm/indexit/milestone/2
 title: "M2: Choose what to export from your Apple apps"
 state: OPEN
-openIssueCount: 2
-closedIssueCount: 3
+openIssueCount: 1
+closedIssueCount: 4
 dueOn: null
 createdAt: 2026-12-25T13:30:39Z
 updatedAt: 2026-12-26T18:28:01Z

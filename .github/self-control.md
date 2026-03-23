@@ -8,6 +8,17 @@ is proven or moved into an issue; a release adds the checks it leaves open
 
 ## Watch
 
+### Editable containers
+
+- [ ] **Before changing the storage layout or synchronization rules**, create a
+  full container and a light projection with the published v0.6.0 binary
+  ([IDX-20](issues/IDX-20.md)). Use a synthetic recording and a note edited
+  offline. With the candidate, verify both files, reconcile the note and
+  compare the extracted media with the original. The projection must still
+  omit the recording and a second sync plan must be empty. On failure, keep
+  the originals and block the format change until a compatible reader or
+  an explicit migration has been tested.
+
 ### Apple exports
 
 - [ ] **With an Octopus build that has HealthKit background delivery enabled**, verify
