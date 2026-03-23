@@ -117,6 +117,9 @@ ${under('guide/apple/')}
 
 ## Reference
 
+${under('guide/box/')}
+${under('guide/box-workflows/')}
+${under('guide/box-adr/')}
 ${under('guide/reference/')}
 
 ## Optional

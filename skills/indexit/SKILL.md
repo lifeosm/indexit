@@ -9,7 +9,7 @@ description: >-
   to read, search, archive or export Telegram chats, channels or topics with
   indexit, save or materialize a post as a note with its photos,
   browse and export Apple Notes, Reminders, Voice Memos or Health, or troubleshoot
-  an indexit command.
+  an indexit command. Also use it to edit, compare or inspect .it containers.
 license: MIT
 compatibility: >-
   Requires the indexit binary >=0.5.4 <0.6.0 on macOS or Linux. Telegram
@@ -22,7 +22,7 @@ metadata:
   version: "0.5.4"
   tool: indexit
   tool-version-range: ">=0.5.4 <0.6.0"
-  summary: Export Telegram chats, media and Apple Notes, Reminders, Voice Memos or Health with the indexit CLI.
+  summary: Export Telegram chats, media and Apple Notes, Reminders, Voice Memos or Health, and edit .it containers with indexit.
   platforms: macos linux
 ---
 
@@ -247,3 +247,47 @@ indexit tui apple health
 ```
 
 For a new pairing, guide the user to **Apple → Apple Health → Show pairing QR** in the local indexit dashboard, then have them scan the QR in Octopus. The terminal alternative is `indexit apple health receive --listen IP:17844 --pair`. Keep invitations, Health samples and exports private. Choose only the metrics the user requests. Use `indexit apple health pairs` to verify pairings without printing any measurements. The user can revoke access with `indexit apple health revoke STREAM`.
+
+## Editable .it containers
+
+Check `indexit box --help` for support. Both `box` and `tui box` skip `.env`.
+Treat contents as private data.
+Only package files the user selected. Choose fresh output paths.
+
+```sh
+indexit box pack full.it index.md memo.m4a memo.txt memo.vtt
+indexit box copy full.it hot.it --light
+indexit box show hot.it
+indexit box list hot.it --present -f tsv
+indexit box diff full.it hot.it
+indexit box verify hot.it
+indexit box cat hot.it memo.txt
+indexit box extract hot.it memo.vtt captions.vtt
+indexit box sync full.it hot.it
+indexit tui box hot.it
+```
+
+A projection keeps its root UID and omitted file metadata. Light mode
+skips common audio and video extensions, retaining photos and the entry.
+Check presence and verify resident bytes before consuming a raw stream.
+Without a name, `cat` reads the entry. Check its exit status even after
+output starts. Leave the TUI to the user.
+
+Use `put` for additions. For a save, take the revision from the original
+`show` or JSONL `list` and use `put hot.it - --name index.md --if-revision REV`
+with UTF-8 input. Preserve a draft on conflict. Review the `sync` plan
+before applying changes, and confirm logical removals with the user.
+Use `omit` for local eviction and `restore` to fetch the same revision.
+Use `serve` only for requested playback. Keep its temporary URL private.
+
+Use these commands separately as needed. Replacement, deletion and disk
+cleanup require explicit intent. Stop playback with Ctrl+C.
+
+```sh
+indexit box put hot.it ideas.md
+indexit box serve hot.it memo.m4a --from full.it
+indexit box restore hot.it memo.m4a full.it
+indexit box omit hot.it memo.m4a full.it
+indexit box rm hot.it ideas.md
+indexit box compact hot.it
+```

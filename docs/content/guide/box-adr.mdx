@@ -1,0 +1,108 @@
+---
+title: "ADR 001 — Storage for editable .it containers"
+description: How SQLite, bounded media reads and shared revisions support offline notes and seekable recordings.
+---
+
+# ADR 001 — Storage for editable .it containers
+
+**Accepted for format version 1** · [User guide](/guide/box/) · [Feature requirements](https://github.com/lifeosm/indexit/issues/184)
+
+## Decision
+
+Use a single SQLite database per closed `.it` container. Keep a small catalog and address file data by revision and part number. The full container and every projection use the same schema. Choose 1 MiB parts. Use a temporary loopback HTTP endpoint for seekable playback. Reconcile the full container and one direct projection per operation.
+
+The deciding workload is a laptop user saving a paragraph beside a multi-gigabyte recording. A cold copy may be the only source for the video. The laptop may be the only source for a corrected transcript. Comparing modification times of the two containers cannot identify which files to preserve.
+
+## Options considered
+
+| Option | Strength | Cost for this workload |
+| --- | --- | --- |
+| ZIP64 Store with replacement | Portable, quick to create, direct reads from stored members. [Go can copy raw members](https://pkg.go.dev/archive/zip#Writer.Copy). | Publishing a new archive for a note edit copies every retained recording and needs space for the replacement. |
+| Append to ZIP64 | Can skip copying the unchanged media when writing a new note. | Updating the trailing directory needs a recovery protocol for interrupted writes. Old payloads accumulate until compaction. See the [ZIP specification, section 4.3](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT). |
+| One SQLite value per file | The [SQLAR layout](https://www.sqlite.org/sqlar.html) is simple. | The [default maximum value and row length](https://www.sqlite.org/limits.html) is 1,000,000,000 bytes. [Incremental BLOB reads](https://www.sqlite.org/c3ref/blob_open.html) still require the value to fit. |
+| [bbolt](https://github.com/etcd-io/bbolt#caveats--limitations) | Transactional storage already used by the project. | Process locking, a separate compaction path and fewer tools for inspecting the file outside Go. |
+| SQLite with parts | Small transactional edits, bounded reads and random access through standard database tools. | Slower initial import, extra per-part metadata and temporary journals during writes. |
+
+## File contract
+
+SQLite `application_id` is `0x49544258` (ITBX), `user_version` is 1. The reader checks both, the expected schema, journal and vacuum modes, and catalog invariants before use. The filename suffix alone conveys no authority.
+
+- `catalog` has one bounded JSON record protected by a SHA-256 digest, with the format version, root UID, copy ID, optional parent ID, light policy, entry, active files and deletion records. Flat names are matched exactly after checking for Unicode and case ambiguities. Reconciliation also checks case and normalization collisions across the two catalogs before transferring any data. Renaming is a separate addition and deletion.
+- `chunks` stores a payload and SHA-256 per `(rev, part)`. A regular rowid table holds the large payloads. A separate unique index stores the compact lookup keys. [SQLite recommends measuring the trade-off for large records](https://sqlite.org/withoutrowid.html). Part numbers start at zero. All parts except the last are 1 MiB. An empty file has no parts. A new revision gets a fresh random identifier even if the bytes revert to earlier content. A content digest alone would miss that change.
+- `show`, `list`, `diff` and the reconciliation plan work from the catalogs. `present` expresses expected local coverage. Full verification checks the actual chunks, complete file digests and the absence of surplus chunks. A damaged file is an error. Recover from a checked source.
+- A reader maps an offset to a part and an offset within it. Each request caches its current part and checks the part hash before exposing the bytes. Full reads additionally check the whole file digest. Memory depends on the bounded catalog, SQLite cache, current chunks and concurrent readers. The whole recording never needs to fit in RAM.
+
+## Editing and reconciliation
+
+A save checks the expected revision under the same write lock as the update. Replacing a file changes only that member's chunks and the catalog. A failed input stream, cancellation or rejected revision rolls back the transaction.
+
+For each projected member, `base` records the last shared revision. Omission only changes local presence. Restoration checks identity and the transferred contents. A logical deletion creates a new revision with a deletion record. Retaining these records prevents a later sync from silently restoring a removed file. They count towards the catalog limit.
+
+| Full side | Projection | Outcome |
+| --- | --- | --- |
+| Original video unchanged | Video omitted | Keep the full video. Transfer no video bytes. |
+| Updated video | Previous revision omitted | Update the projection's metadata. |
+| Unchanged entry | Offline edits and new notes | Transfer the edited entry and additions to full storage. |
+| Regenerated transcript | Independent manual corrections | Block application and preserve both sides. |
+| Edit | Deletion | Block application until resolved. |
+| Unchanged member | Explicit deletion | Require approval before propagating deletion. |
+
+The plan is advisory. Application rechecks under locks. Matching independent contents can converge. No clocks are compared. The projection joins the full database using [SQLite ATTACH](https://www.sqlite.org/lang_attach.html). Both on-disk databases use rollback journals so SQLite can commit both together. The transaction covers updated catalogs, transfers and the new common revisions. Repeating a successful operation produces an empty plan.
+
+This is a pairwise protocol. There is no version history, automatic text merge or distributed consensus. Keep backups. The root UID and digests support identification and damage detection. They provide no proof of authorship.
+
+## Durability and portability
+
+Use `journal_mode=DELETE` and `synchronous=FULL`. Keep the rollback journal and any recovery files after an interruption. SQLite can need them on reopen. [WAL](https://www.sqlite.org/wal.html) would add persistent state during active use and change cross-database commit guarantees. A live database is [unsafe to copy during a write](https://www.sqlite.org/howtocorrupt.html). Close writers before transporting the file. Cloud conflict handling such as [Obsidian Sync's binary file policy](https://obsidian.md/help/sync/troubleshoot) operates on the whole container.
+
+Create projections from selected payloads in a fresh file. A deletion in an existing database leaves reusable pages, which may still hold old data. Use `auto_vacuum=INCREMENTAL` and run [incremental vacuum](https://www.sqlite.org/pragma.html#pragma_incremental_vacuum) in batches during explicit compaction. A full [VACUUM](https://www.sqlite.org/lang_vacuum.html) can require substantial additional disk space. Rollback journals also need free space. Use local media with reliable filesystem locking.
+
+## Playback and editor integration
+
+A player gets a temporary URL on IPv4 loopback for one selected audio or video member. The listener chooses an ephemeral port and accepts up to four simultaneous streams. An unguessable path and a host check restrict access. [HTTP range handling](https://pkg.go.dev/net/http#ServeContent) maps seeks to chunk reads. Serving from a matching full container leaves the projection unchanged. Decoding belongs to the player.
+
+An editor can read just the entry and submit a new revision through stdin. The [Obsidian API](https://github.com/obsidianmd/obsidian-api/blob/master/obsidian.d.ts) exposes custom views and Markdown rendering from a string. Native file opening expects a vault file. A custom view can keep a virtual note in memory, while a native viewer may require extracting the selected attachment. Obsidian integration is separate from the storage contract.
+
+## Evidence behind the decision
+
+Storage experiments used Go 1.27.5 on macOS arm64 with CGO disabled, [ncruces/go-sqlite3](https://pkg.go.dev/github.com/ncruces/go-sqlite3/driver) v0.39.1 and SQLite 3.55.0. A synthetic 4 GiB member and a 2 KiB note were stored without compression. Each row below is a single run at each part size. The experimental database used a simplified catalog, a separate note table, a 4 MiB cache and no memory mapping. Timings exclude startup and opening the database. Peak RSS covers the whole process.
+
+| Operation | 1 MiB parts, time / peak RSS | 4 MiB parts, time / peak RSS |
+| --- | --- | --- |
+| Pack | 11.45 s / 19.59 MiB | 12.86 s / 29.53 MiB |
+| Replace note and digest | 0.49 ms / 8.23 MiB | 0.49 ms / 8.14 MiB |
+| Last 64 KiB | 0.34 ms / 9.27 MiB | 1.11 ms / 12.09 MiB |
+| Project just the note and inventory | 0.61 ms / 8.20 MiB | 0.60 ms / 8.47 MiB |
+| Verify media digest | 2.40 s / 17.16 MiB | 2.39 s / 64.16 MiB |
+| Drop media | 214 ms / 12.45 MiB | 210 ms / 12.61 MiB |
+| Reclaim all free pages | 14.58 s / 12.50 MiB | 13.58 s / 12.53 MiB |
+
+The ZIP64 comparison packed in 3.32 seconds. Replacing the note by copying raw media, closing, syncing and renaming the archive took 2.58 seconds and produced a new 4,294,969,981-byte file. Peak RSS was 6.20 MiB. Both approaches can use little RAM. The cost of rewriting unchanged bytes on every save drove the storage choice. The smaller part size reduced peak verification memory and seek latency at similar verification throughput.
+
+In a separate experiment, 100 note saves from roughly 2 to 512 KiB took 0.49 ms at the median and 1.85 ms at the 95th percentile. A stale save from a second connection was rejected. In a 16 MiB fixture, a process exited after changing a note and removing one part before commit. Reopening recovered the original data and passed the SQLite integrity check. This test covers process interruption. Power loss and cloud races remain separate risks.
+
+### Repeat the CLI check
+
+Use an empty directory, several GiB of free space and a build that includes `box`. The synthetic file below exercises size and seeking only. It contains no playable media.
+
+```sh
+printf 'Original\n' > index.md
+printf 'speech\n' > memo.txt
+printf 'image\n' > cover.jpg
+mkfile -n 4g test.mp4
+/usr/bin/time -l indexit box pack full.it index.md memo.txt cover.jpg test.mp4
+/usr/bin/time -l indexit box copy full.it hot.it --light
+printf 'New note\n' > index.md
+/usr/bin/time -l indexit box put hot.it index.md --replace
+/usr/bin/time -l indexit box sync full.it hot.it --apply
+indexit box cat full.it | cmp index.md -
+indexit box cat full.it test.mp4 --offset 4294901760 --length 65536 | wc -c
+indexit box verify full.it
+indexit box verify hot.it
+```
+
+On Linux use `truncate -s 4G test.mp4` and GNU time's `-v` option. A macOS CLI run including process startup produced a 4,306,046,976-byte full container and a 20 KiB projection. Packing took 16.63 s, projecting 0.01 s, replacing the note 0.01 s and applying the plan 0.05 s. Verifying the full copy took 4.62 s. Peak RSS was about 43 MiB during that verification. The range read returned 65,536 bytes. Both catalogs verified, with one intentional omission in the projection.
+
+An earlier storage layout used a single `WITHOUT ROWID` table for the parts. In the same 4 GiB CLI exercise it produced a 4,319,424,512-byte container and a 16 KiB projection. Verification took 13.03 s. The separate index trades one additional page in the small projection for a more compact search tree. The two runs were taken at different times and also differed in catalog checks. They do not isolate a causal speedup.
+
+For a playback check, use a real MP4 and compare a decoded frame at the same timestamp in the local file and the stream. In a separate test with an 18-second synthetic H.264 clip, FFmpeg sought to 13.4 seconds and returned identical RGB bytes. HTTP requests at the start, across a part boundary and at the end all returned the requested bytes with status 206. These observations describe one machine and workload. They are not performance guarantees.

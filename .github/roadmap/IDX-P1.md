@@ -56,7 +56,7 @@ Browse your data and pass selected records to another tool. Each milestone cover
 - [ ] [[IDX-21]] — ci: align workflow and tool checks with Typical Go
 - [ ] [[IDX-22]] — apple: sync selected Health history from Octopus
 - [ ] [[IDX-23]] — docs: show what your data can do together
-- [ ] [[IDX-20]] — box: package and compare representations of one item
+- [ ] [[IDX-20]] — box: edit .it containers and reconcile media projections
 
 ## Idle
 

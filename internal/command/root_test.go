@@ -23,6 +23,28 @@ func TestNew(t *testing.T) {
 	assert.True(t, root.SilenceUsage)
 }
 
+func TestBoxIgnoresEnvironmentFiles(t *testing.T) {
+	t.Chdir(t.TempDir())
+	require.NoError(t, os.WriteFile(".env", []byte("invalid line"), 0o600))
+	require.NoError(t, os.WriteFile("index.md", []byte("offline"), 0o600))
+	run := func(args ...string) (string, error) {
+		var out bytes.Buffer
+		root := New()
+		root.SetArgs(args)
+		root.SetOut(&out)
+		root.SetErr(&out)
+		err := root.Execute()
+		return out.String(), err
+	}
+	_, err := run("box", "pack", "example.it", "index.md")
+	require.NoError(t, err)
+	out, err := run("box", "cat", "example.it")
+	require.NoError(t, err)
+	assert.Equal(t, "offline", out)
+	_, err = run("tui", "box", "missing.it")
+	require.ErrorContains(t, err, "missing.it")
+}
+
 func TestAuthStatusLogsProxyOnce(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("INDEXIT_PROXY_URL", "socks5://127.0.0.1:1")

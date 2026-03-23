@@ -470,6 +470,168 @@ Flags:
 - `--status string`: completion status: all, open, done (default "all")
 - `--timeout duration`: maximum time to read Reminders (0 disables) (default 3m0s)
 
+## indexit box
+
+Edit .it containers and reconcile media projections
+
+```text
+indexit box [command]
+```
+
+## indexit box cat
+
+Stream a member or the entry to stdout
+
+```text
+indexit box cat BOX.it [NAME] [flags]
+```
+
+Flags:
+
+- `--length int`: exact number of bytes, -1 to end (default -1)
+- `--offset int`: start at this byte (zero-based)
+
+## indexit box compact
+
+Return reusable pages to the filesystem
+
+```text
+indexit box compact BOX.it
+```
+
+## indexit box copy
+
+Make a working projection of a full container
+
+```text
+indexit box copy INPUT.it OUTPUT.it [flags]
+```
+
+Flags:
+
+- `--light`: omit known audio and video extensions except the entry
+- `--omit stringArray`: skip a member by exact name (repeatable)
+
+## indexit box diff
+
+Compare UIDs, entries and inventories as JSON without hashing payloads
+
+```text
+indexit box diff LEFT.it RIGHT.it
+```
+
+## indexit box extract
+
+Verify and extract one member without overwriting
+
+```text
+indexit box extract BOX.it NAME OUTPUT
+```
+
+## indexit box list
+
+List the inventory, including omitted files
+
+```text
+indexit box list BOX.it [flags]
+```
+
+Flags:
+
+- `-f, --format string`: output format [jsonl tsv] (default "jsonl")
+- `--present`: list resident files only
+
+## indexit box omit
+
+Drop local bytes after checking the matching full copy
+
+```text
+indexit box omit PROJECTION.it NAME FULL.it
+```
+
+## indexit box pack
+
+Create a SQLite container with a new UID and SHA-256 inventory
+
+```text
+indexit box pack OUTPUT.it FILE... [flags]
+```
+
+Flags:
+
+- `--entry string`: default member name (default "index.md")
+
+## indexit box put
+
+Add a file or replace it explicitly, reading - from stdin
+
+```text
+indexit box put BOX.it FILE [flags]
+```
+
+Flags:
+
+- `--if-revision string`: replace only this revision
+- `--name string`: member name (defaults to the input basename)
+- `--replace`: allow replacement of an existing member
+
+## indexit box restore
+
+Fetch an omitted revision from the matching full copy
+
+```text
+indexit box restore PROJECTION.it NAME FULL.it
+```
+
+## indexit box rm
+
+Record a logical deletion, keeping the entry protected
+
+```text
+indexit box rm BOX.it NAME
+```
+
+## indexit box serve
+
+Print a temporary seekable loopback URL for one audio or video file
+
+```text
+indexit box serve BOX.it NAME [flags]
+```
+
+Flags:
+
+- `--from string`: matching full container for an omitted member
+
+## indexit box show
+
+Print the complete manifest as JSON
+
+```text
+indexit box show BOX.it
+```
+
+## indexit box sync
+
+Plan two-way changes or apply them transactionally
+
+```text
+indexit box sync FULL.it PROJECTION.it [flags]
+```
+
+Flags:
+
+- `--allow-deletes`: allow explicit removals to propagate with --apply
+- `--apply`: apply the current plan if conflict-free
+
+## indexit box verify
+
+Check resident SHA-256 digests and report omissions
+
+```text
+indexit box verify BOX.it
+```
+
 ## indexit service
 
 Manage the local indexit service
@@ -923,6 +1085,14 @@ Flags:
 - `--query string`: case-insensitive title substring
 - `--status string`: completion status: all, open, done (default "all")
 - `--timeout duration`: maximum time to read Reminders (0 disables) (default 3m0s)
+
+## indexit tui box
+
+Browse the default entry, files and omitted members
+
+```text
+indexit tui box BOX.it
+```
 
 ## indexit version
 

@@ -9,6 +9,19 @@ Use `indexit <command> --help` for help at any level. All examples describe the 
 
 ## Commands
 
+| [Editable containers](/guide/box/) | Purpose |
+| --- | --- |
+| `indexit box pack FULL.it FILE...` | Start a collection with `index.md` or choose `--entry NAME` |
+| `indexit box copy FULL.it WORK.it --light` | Make a projection without common audio and video payloads |
+| `indexit box show WORK.it` / `list WORK.it` | Inspect the catalog or list active members |
+| `indexit box cat WORK.it [NAME]` / `extract WORK.it NAME OUTPUT` | Read the entry or a member, or verify and save one file |
+| `indexit box put WORK.it FILE` / `rm WORK.it NAME` | Add a file, explicitly replace it or record a deletion |
+| `indexit box restore WORK.it NAME FULL.it` / `omit WORK.it NAME FULL.it` | Change which bytes are local |
+| `indexit box serve WORK.it NAME --from FULL.it` | Start seekable playback from a matching full copy |
+| `indexit box diff FULL.it WORK.it` / `sync FULL.it WORK.it` | Compare inventories or plan reconciliation before `--apply` |
+| `indexit box verify WORK.it` / `compact WORK.it` | Check resident data or return unused space to disk |
+| `indexit tui box WORK.it` | Browse members and preview text |
+
 | Apple Notes command | Purpose |
 | --- | --- |
 | `indexit apple notes tree` | Show accounts, folders and notes |
@@ -92,7 +105,7 @@ For `messages` and `media`, use `--from` / `--to` for RFC3339 dates, and `--min-
 
 ## Configuration lookup
 
-indexit loads the first selected configuration file:
+The `box`, `tui box` and `skill` commands skip `.env`. For commands that read configuration, indexit looks for the first match in this order.
 
 1. The path passed to `--env-file`.
 2. The path in `INDEXIT_ENV_FILE`.

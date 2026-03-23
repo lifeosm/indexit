@@ -1,0 +1,213 @@
+---
+title: Working with .it files
+description: Try a round trip on sample files, edit an entry in a Markdown editor, settle a transcript conflict and decide which media to carry.
+---
+
+# Working with .it files
+
+Imagine recording an interview. The camera original belongs on a large drive. A first transcript will be replaced when you correct the names. The summary and follow-up questions will change every day. Keep them in one [editable container](/guide/box/) and decide which bytes travel with you.
+
+## Try a round trip without personal data
+
+Use an empty directory on a local drive. The examples use a shell and `jq`. Run the first four sections in order. The tiny file named `interview.mp4` stands in for a video so you can test the storage rules without a camera or a download.
+
+```sh
+printf '# Ferry interview\n\nReview the departure time.\n' > index.md
+printf 'The ferry leaves at eight.\n' > transcript.txt
+printf 'sample bytes\n' > interview.mp4
+indexit box pack archive.it index.md transcript.txt interview.mp4
+indexit box copy archive.it laptop.it --light
+indexit box list laptop.it -f tsv | cut -f1,2
+```
+
+```text
+index.md	true
+interview.mp4	false
+transcript.txt	true
+```
+
+Read the entry with `indexit box cat laptop.it`. The transcript is available by name. The recording is still on the drive. You can check that the two files belong together even after renaming them in Finder.
+
+```sh
+indexit box show archive.it | jq '{uid, copy_id, entry}'
+indexit box show laptop.it | jq '{uid, copy_id, parent, light}'
+indexit box verify laptop.it | jq -c '{verified, omitted}'
+```
+
+Look for equal `uid` values and a `parent` matching the archive's `copy_id`. Expect `{"verified":2,"omitted":1}`. Repacking the original inputs starts a new collection. Duplicating the database in Finder preserves its identity, which is useful for a closed backup. Always use `box copy` to make a working projection.
+
+## Write on a train and bring the note back
+
+You can now disconnect the archive. The following commands read just the entry and keep an editable draft. In a Markdown editor such as Obsidian, you can use a fresh draft path in your vault, edit that file and save it. The example appends a question in the shell instead.
+
+```sh
+rev=$(indexit box list laptop.it | jq -er 'select(.name == "index.md") | .revision')
+indexit box extract laptop.it index.md draft.md
+printf '\n- Does the ferry run on Sundays?\n' >> draft.md
+indexit box put laptop.it draft.md --name index.md --if-revision "$rev"
+printf 'Ask for a timetable.\n' | indexit box put laptop.it - --name tasks.md
+indexit box cat laptop.it
+```
+
+Saving `draft.md` in an editor changes the draft alone. The `put` step writes it back to the container. Keep the revision from **before** you opened the draft. If someone has saved the entry since then, keep your draft, capture the new revision and extract the current text to a different path. Merge the texts before retrying with that revision. Replacing the entry leaves the recording untouched.
+
+Reconnect the drive. Suppose you also received a new timetable on the archive machine. Add that file there, then ask what will move.
+
+```sh
+printf 'Sunday departures start at 09:00.\n' | indexit box put archive.it - --name times.txt
+indexit box sync archive.it laptop.it
+```
+
+```json
+[{"name":"index.md","target":"full"},{"name":"tasks.md","target":"full"},{"name":"times.txt","target":"projection"}]
+```
+
+The target is the side that will receive the change. After reviewing all three actions, write both files and check the result.
+
+```sh
+indexit box sync archive.it laptop.it --apply
+indexit box sync archive.it laptop.it
+indexit box cat laptop.it times.txt
+indexit box cat archive.it index.md | cmp draft.md -
+indexit box diff archive.it laptop.it | jq -c '[.changes[] | {name,status}]'
+```
+
+The new plan is `[]` and `cmp` exits quietly. The difference is still `[{"name":"interview.mp4","status":"omitted"}]`. Both catalogs agree about the video. Only one copy holds the bytes.
+
+## Resolve two edits to one transcript
+
+A transcription tool regenerated the text at home while you corrected a place name on the train. Reproduce that collision on the sample files.
+
+```sh
+printf 'The ferry leaves at eight in the morning.\n' | indexit box put archive.it - --name transcript.txt --replace
+printf 'The ferry leaves Pier Four at eight.\n' | indexit box put laptop.it - --name transcript.txt --replace
+indexit box sync archive.it laptop.it
+```
+
+```json
+[{"name":"transcript.txt","target":"conflict"}]
+```
+
+A conflict prevents the entire plan from being applied. Preserve both versions. If either copy is still being edited, stop other writers before resolving the conflict.
+
+```sh
+indexit box extract archive.it transcript.txt generated.txt
+indexit box extract laptop.it transcript.txt corrected.txt
+cat generated.txt corrected.txt
+printf 'The ferry leaves Pier Four at eight in the morning.\n' > reviewed.txt
+indexit box put archive.it reviewed.txt --name transcript.txt --replace
+indexit box put laptop.it reviewed.txt --name transcript.txt --replace
+indexit box sync archive.it laptop.it
+```
+
+With identical contents, the plan can now assign one shared revision. Check the plan for other changes before applying it. In future interviews, keep machine output in a separate `generated.txt` member so a new transcription cannot replace the corrections by accident.
+
+```sh
+indexit box sync archive.it laptop.it --apply
+indexit box sync archive.it laptop.it
+indexit box cat laptop.it transcript.txt | cmp reviewed.txt -
+```
+
+If one side deleted the transcript, save the surviving text first. To keep it, put the chosen text back under the same name on both sides. To remove it, deliberately remove the surviving copy too. Review the resulting plan. `--allow-deletes` cannot resolve a conflict.
+
+## Make an attachment portable or retire a task
+
+Before leaving home again, take the recording with you. Restore only the selected file, disconnect the drive and extract the file to a new path for another application.
+
+```sh
+indexit box restore laptop.it interview.mp4 archive.it
+indexit box extract laptop.it interview.mp4 offline.mp4
+cmp interview.mp4 offline.mp4
+```
+
+Back at home, reconnect the drive. Drop the laptop's copy of the recording, then return reusable space to the filesystem. This leaves the separate `offline.mp4` export on disk.
+
+```sh
+indexit box omit laptop.it interview.mp4 archive.it
+indexit box compact laptop.it
+indexit box sync archive.it laptop.it
+```
+
+The plan stays empty. Now remove the completed task from the collection and inspect the effect.
+
+```sh
+indexit box rm laptop.it tasks.md
+indexit box sync archive.it laptop.it
+```
+
+```json
+[{"name":"tasks.md","target":"full","delete":true}]
+```
+
+Only after confirming that every proposed deletion is intentional, run the following on the sample pair.
+
+```sh
+indexit box sync archive.it laptop.it --apply --allow-deletes
+indexit box verify archive.it
+indexit box verify laptop.it
+indexit box sync archive.it laptop.it
+```
+
+Expect four verified files in the archive, three verified files and one omission on the laptop, and an empty plan. `box show` retains the removal record. To recover a deleted file after both copies agreed, import it from a backup.
+
+## Review real footage without a second video file
+
+Start in a separate directory with a **playable** `session.mov`, `cover.jpg`, `captions.vtt` and `brief.md`. This project uses the brief as its entry. The poster is large, so leave that on the drive too.
+
+```sh
+indexit box pack film.it --entry brief.md brief.md session.mov captions.vtt cover.jpg
+indexit box copy film.it film-review.it --light --omit cover.jpg
+indexit box cat film-review.it
+indexit box extract film-review.it captions.vtt player.vtt
+indexit box serve film-review.it session.mov --from film.it
+```
+
+Open the printed URL as a network stream in VLC on the same computer. Load `player.vtt` as external subtitles. Jump to a time near the end. The player requests the bytes it needs and Indexit reads them from the full drive. The projection stays small. Stop the server with Ctrl+C before disconnecting the drive or replacing the video.
+
+To watch away from the drive, first use `indexit box restore film-review.it session.mov film.it`. You can then run `indexit box serve film-review.it session.mov` offline. If a newer cut has replaced the original, review `indexit box sync film.it film-review.it` and reconcile the pair before attempting to restore the new cut.
+
+## Keep two files with similar names
+
+Suppose you added `Notes.md` on the archive and `notes.md` on the laptop before either file had been synced. Indexit treats these as a conflict because some filesystems cannot distinguish the names. The same applies to equivalent Unicode spellings. This independent example starts in another empty directory.
+
+```sh
+printf '# Field notes\n' > index.md
+indexit box pack full.it index.md
+indexit box copy full.it hot.it --light
+printf 'Original\n' | indexit box put full.it - --name Notes.md
+printf 'On the road\n' | indexit box put hot.it - --name notes.md
+indexit box sync full.it hot.it
+```
+
+Keep the full side as it is. Save the **unsynced addition in the projection** under a distinct name and check the contents before removing the old one.
+
+```sh
+indexit box extract hot.it notes.md travel.md
+indexit box put hot.it travel.md
+indexit box cat hot.it travel.md | cmp travel.md -
+indexit box rm hot.it notes.md
+indexit box sync full.it hot.it
+```
+
+Expect `Notes.md` to go to the projection and `travel.md` to go to the full copy. The projection can discard its new addition because it has never shared it. Removing the archive's addition would leave a deletion record under the conflicting name. When both transfers look right, apply the plan and confirm that both notes arrived.
+
+```sh
+indexit box sync full.it hot.it --apply
+indexit box cat hot.it Notes.md
+indexit box cat full.it travel.md
+```
+
+## Give a collaborator just the approved files
+
+A projection can disclose names, sizes and hashes of omitted files. It can also retain notes you did not intend to send. For a separate handoff, extract the approved members to new paths, inspect them and start a fresh collection. This example continues with the ferry interview.
+
+```sh
+mkdir handoff
+indexit box extract archive.it index.md handoff/index.md
+indexit box extract archive.it transcript.txt handoff/transcript.txt
+indexit box pack public-review.it handoff/index.md handoff/transcript.txt
+indexit box list public-review.it -f tsv | cut -f1
+indexit box verify public-review.it
+```
+
+The new inventory contains only `index.md` and `transcript.txt`. It has its own UID and cannot sync changes back to `archive.it`. Share it only after reviewing the text. Use a separate encrypted channel for sensitive data.

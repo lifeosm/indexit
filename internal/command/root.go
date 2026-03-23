@@ -10,6 +10,7 @@ import (
 	"go.octolab.org/toolset/indexit/internal/buildinfo"
 	"go.octolab.org/toolset/indexit/internal/command/apple"
 	"go.octolab.org/toolset/indexit/internal/command/apple/health"
+	"go.octolab.org/toolset/indexit/internal/command/box"
 	"go.octolab.org/toolset/indexit/internal/command/telegram"
 	"go.octolab.org/toolset/indexit/internal/config"
 	"go.octolab.org/toolset/indexit/internal/exitcode"
@@ -46,6 +47,10 @@ func New() *cobra.Command {
 			})
 			cmd.SetContext(indexlog.WithSettings(cmd.Context(), settings))
 
+			// A local collection can live next to an unrelated project's .env.
+			if cmd.Name() == "box" || (cmd.Parent() != nil && cmd.Parent().Name() == "box") {
+				return nil
+			}
 			result, err := config.Load(config.Options{
 				EnvFile:          envFile,
 				IgnoreWorkingDir: cmd.Parent() != nil && cmd.Parent().Name() == "service",
@@ -77,10 +82,11 @@ func New() *cobra.Command {
 		"emit a 'still waiting...' line if a network call exceeds this duration (0 disables)")
 
 	tui := &cobra.Command{Use: "tui", Short: "Browse data in the terminal"}
-	tui.AddCommand(apple.TUI())
+	tui.AddCommand(apple.TUI(), box.TUI())
 
 	command.AddCommand(
 		apple.New(),
+		box.New(),
 		tui,
 		telegram.New(),
 		telegram.NewService(health.RegisterDashboard),

@@ -1,0 +1,206 @@
+---
+title: Editable .it containers
+description: Keep notes and recordings in one file, work offline and play large attachments from a matching full copy.
+---
+
+# Editable .it containers
+
+A box keeps the files for one item together in a single `.it` file. You can edit a note, add a transcript or play a recording without extracting the other members. A **projection** is a working copy that remembers every member and can leave some bytes in cold storage. The full copy can hold the only recording while the projection holds your latest notes.
+
+Start with a [hands-on example using fictional data](/guide/box-workflows/) to edit a note offline, resolve conflicting transcripts, play video or hand off selected files.
+
+## What is inside an .it file?
+
+An `.it` file is a local SQLite database that Indexit manages as a collection. Each named file inside is a **member**. The catalog records the default entry, the identities of the collection and this copy, and an inventory. Content is stored in 1 MiB parts. Reading a paragraph or seeking into a video needs only the relevant parts. Replacing a note writes the new note and updates the catalog. The recording stays in place.
+
+| File | How you might use it | What travels in a light projection |
+| --- | --- | --- |
+| `index.md` | Keep a summary, links and questions here. `box cat` opens this entry by default. | Always present when selected as the entry. |
+| `memo.txt` and `memo.vtt` | Correct a transcript or regenerate timed captions separately. | Text and revision information. |
+| `cover.jpg` | Recognize the interview by its poster. | Image bytes unless you omit it explicitly. |
+| `memo.m4a` | Preserve the original recording. | Its inventory record. The audio can stay on the full drive. |
+
+These roles are conventions. Indexit allows explicit replacement of any member, including the entry. Keep original media backed up. A full container holds every active file in its own inventory. An offline projection can have newer notes, so check the sync plan before discarding either copy.
+
+The examples use a recording exported from [Voice Memos](#prepare-the-files-from-voice-memos), captions, a transcript, a cover photo and a Markdown entry.
+
+## Make a full copy and a projection
+
+```sh
+indexit box pack full.it index.md memo.m4a memo.txt memo.vtt cover.jpg
+indexit box copy full.it hot.it --light
+indexit box list hot.it -f tsv | cut -f1,2
+```
+
+```text
+cover.jpg	true
+index.md	true
+memo.m4a	false
+memo.txt	true
+memo.vtt	true
+```
+
+`pack` takes ordinary files. Their basenames become the names inside the container. The default entry is `index.md`. Use `--entry summary.md` at creation to select another supplied file. The entry always stays available.
+
+`copy` starts from a full container and creates a direct projection. Without filters it copies every file. `--light` skips common audio and video extensions such as M4A, MP3, WAV, MOV, MP4 and WebM. It retains photos and PDFs. Selection uses names, so check the inventory for large or sensitive files. To skip specific members, repeat `--omit`.
+
+```sh
+indexit box copy full.it travel.it --light --omit cover.jpg
+indexit box show travel.it
+indexit box diff full.it hot.it | jq -c '{same_uid, changes: [.changes[] | {name, status}]}'
+```
+
+```json
+{"same_uid":true,"changes":[{"name":"memo.m4a","status":"omitted"}]}
+```
+
+`show` prints the catalog as JSON. Full and working copies share the root `uid`. Each has a `copy_id`. The projection records the full copy's ID in `parent`. A file's `revision` changes when replaced. Its `base` in a projection identifies the last shared version. `present` records whether the payload should be local. An omitted file keeps its name, revision, original byte count and SHA-256.
+
+`list` emits one JSON object per active file. Use `--present` to hide omissions. TSV columns are name, presence, bytes, SHA-256, UID and entry flag. `diff` compares metadata only, from left to right. It exits successfully even when files differ. To check the actual bytes, use `verify`.
+
+```sh
+indexit box verify full.it
+indexit box verify hot.it | jq -c '{verified, omitted}'
+```
+
+```json
+{"verified":4,"omitted":1}
+```
+
+A UID identifies a collection. You still supply the path to the drive. Two projections may share a UID but each syncs only with the full container that created it. To move changes from one projection to another, reconcile each with that full copy in turn.
+
+| `diff` status | What changed from left to right |
+| --- | --- |
+| `added` / `removed` | A name occurs in only one catalog. |
+| `deleted` / `revived` | A recorded deletion on one side corresponds to a live file on the other. |
+| `changed` | The name, revision, size or digest differs. This takes precedence over a change in presence. |
+| `omitted` / `restored` | The same revision is available in only one copy. |
+
+Use `sync` to see the proposed direction of a transfer. A difference alone does not say which copy has the newer revision.
+
+## Edit notes offline
+
+```sh
+indexit box cat hot.it
+printf '# Follow-up\n' > ideas.md
+indexit box put hot.it ideas.md
+indexit box extract hot.it memo.txt transcript-for-review.txt
+```
+
+`cat` defaults to the entry. `extract` writes one verified file to a fresh path. `put` adds a member under its basename. An existing name requires an explicit replacement. Use `--name` for a different member name. For example, save a new automatic transcription as `memo-generated.txt` to keep a corrected transcript alongside it.
+
+When editing a shared note, capture the expected revision **before** reading the text. A changed revision prevents a stale save. Keep the local draft if the command fails.
+
+```sh
+rev=$(indexit box list hot.it | jq -r 'select(.name == "index.md") | .revision')
+indexit box extract hot.it index.md draft.md
+printf '\n- Confirm the next interview.\n' >> draft.md
+indexit box put hot.it - --name index.md --if-revision "$rev" < draft.md
+```
+
+For intentional replacement without checking a revision, use `indexit box put hot.it memo.txt --replace`. There is no automatic version history. Keep backups of important originals.
+
+## Play and seek large media
+
+Start a local stream for a recording. When the member is omitted, select the full copy explicitly.
+
+```sh
+indexit box serve hot.it memo.m4a --from full.it
+```
+
+Open the printed URL in a compatible player such as VLC. Keep the command running. Seeking reads the requested parts of the recording. The URL grants access to just that file on this machine. Keep it private and press Ctrl+C to stop serving. The player must support the original codec.
+
+For video stored locally, run `indexit box serve full.it interview.mp4`. To play from a projection without restoring the video, run `indexit box serve hot.it interview.mp4 --from full.it`. Indexit checks the root, parent, revision, size and digest recorded in both catalogs. If the full drive is offline, reconnect it. If the original changed, review the differences and reconcile before trying again.
+
+For scripts, read an exact byte range or stream a whole file. This example assumes a recording of at least 65,536 bytes.
+
+```sh
+indexit box cat full.it memo.m4a --offset 0 --length 65536 | wc -c
+indexit box cat full.it memo.m4a | wc -c
+```
+
+Offsets start at zero. Omitting the length reads to the end. Redirect ranges and binary data to a pipe or file. A stream can fail after some bytes have been sent, so check the process exit status. Prefer `extract` when you need a verified result on disk.
+
+## Make space or delete a file
+
+| Intent | Command | Effect |
+| --- | --- | --- |
+| Take a recording offline | `indexit box restore hot.it memo.m4a full.it` | Copies and checks its bytes against the recorded revision. |
+| Leave it on the full drive | `indexit box omit hot.it memo.m4a full.it` | Checks the full copy before dropping local bytes. Keeps the shared revision. |
+| Remove a member from the collection | `indexit box rm hot.it ideas.md` | Deletes local content and records the deletion under `removed` for review at the next sync. |
+| Return unused space to the disk | `indexit box compact hot.it` | Reclaims reusable pages. This can take time on large files. |
+
+Removing a new addition in a projection before its first sync simply discards it. An edit that has yet to reach the full copy cannot be evicted with `omit`. The entry cannot be removed or omitted. Deleted space is reusable immediately. For a smaller file on disk, compact separately. To share a filtered copy, make a fresh projection from the full container. Deletion and compaction provide no guarantee of secure erasure.
+
+## Bring changes back
+
+Connect the full drive and inspect the plan. The full container goes first.
+
+```sh
+indexit box sync full.it hot.it
+```
+
+After editing the entry and adding `ideas.md` the plan is as follows.
+
+```json
+[{"name":"ideas.md","target":"full"},{"name":"index.md","target":"full"}]
+```
+
+```sh
+indexit box sync full.it hot.it --apply
+indexit box sync full.it hot.it
+```
+
+The second plan is `[]`. Application recomputes the plan under write locks. Independent changes flow in both directions. An omitted member stays omitted when the original changes. A newly added audio or video file on the full side follows the light projection's selection rule. Both containers must be writable for application.
+
+- **Conflict.** Different edits to a file or an edit against a deletion block the whole operation. Extract both available versions to separate paths. Review them, keep a backup and use `put` to save the same chosen contents on both sides. For independent additions that differ only by case or Unicode spelling, rename the **projection's new file**. [Follow the example](/guide/box-workflows/#keep-two-files-with-similar-names) before running the plan again.
+- **Deletion.** Check entries with `"delete":true`. Use `indexit box sync full.it hot.it --apply --allow-deletes` only when all proposed removals are intended. Local omissions never request deletion.
+- **Integrity failure.** Stop and verify both copies. Recover from a known good source. The sync operation checks the bytes it transfers. It skips unchanged media.
+- **Cloud storage.** Work on local copies. Close writers before copying containers. Keep independent snapshots under distinct names. A cloud service can replace one binary file with another and lose the edits inside it.
+
+## Browse in a terminal
+
+```sh
+indexit tui box hot.it
+```
+
+The browser starts on the entry. Use the arrows or j/k, Enter to expand a preview and Space or Page Down to scroll. A hollow circle marks an omitted member. Text previews cover the first 32 KiB. A partial preview cannot verify the entire member.
+
+The interface uses stdin and stderr. Press q to quit or e to emit the selected file to stdout. For example, run `indexit tui box hot.it | wc -c` and press e to count the bytes in the entry. Terminal output filters control characters. Redirect binary data, text with NUL, non-UTF-8 or text over 2 MiB.
+
+## Prepare the files from Voice Memos
+
+Drag one M4A from [Voice Memos](/guide/apple/memos/) to a fresh `recordings` directory. From its parent, list the recordings and copy the first column of the chosen row into `id`. Use a fresh output path.
+
+```sh
+indexit apple memos list --source ./recordings --availability local --ext m4a -f tsv
+indexit apple memos export --source ./recordings --id "$id" -f audio > memo.m4a
+```
+
+Use a local transcriber for the text and timed subtitles. With MacWhisper, choose an installed local model from `mw models list`, put its ID in `model` and run both exports.
+
+```sh
+mw transcribe --model "$model" --format txt -o memo.txt memo.m4a
+mw transcribe --model "$model" --format vtt -o memo.vtt memo.m4a
+```
+
+Review the transcript and write the summary to `index.md`. For example, a short interview checklist might read as follows.
+
+```md
+# Friday interview
+
+- Test the microphone and pack two spare batteries on Friday.
+- Send the transcript to the team after the interview.
+```
+
+Add a cover photo or leave `cover.jpg` out of the first command. `box` and `tui box` work locally and skip `.env`. A Voice Memos file ending in `.qta` stays in a light copy unless you pass `--omit` with its exact name. Use `extract` for that format. The local player URL supports the audio and video types recognized by `--light`. Transcription is a separate step.
+
+## Format and limits
+
+Use a basename followed by lowercase `.it`. A container is an unencrypted SQLite file. Its format and schema are checked independently of the extension. Checksums detect damage relative to the catalog. They cannot authenticate the sender.
+
+Use up to 1,024 names including recorded deletions. Names are flat UTF-8 basenames up to 255 bytes. Directories, symlinks, control characters and duplicates after Unicode normalization and case folding are rejected. Choose fresh paths for creation, projection and extraction on a filesystem that supports hard links. For a drive without hard links, create the file locally and move the closed container to the drive. Avoid editing hard-linked or network-mounted databases.
+
+A write may temporarily create a rollback journal next to the file. Leave it in place after interruption. Reopen the container on writable storage so SQLite can recover the previous transaction. Keep enough free space for changes and their journals.
+
+Read the [architecture decision on storage and playback](/guide/box-adr/) for the format, alternatives, measurements and limitations.
