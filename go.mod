@@ -12,7 +12,7 @@ require (
 	charm.land/bubbletea/v2 v2.4.1
 	charm.land/lipgloss/v2 v2.1.1
 	github.com/JohannesKaufmann/html-to-markdown/v2 v2.5.3
-	github.com/charmbracelet/x/ansi v0.12.0
+	github.com/charmbracelet/x/ansi v0.12.1
 	github.com/fatih/color v1.19.0
 	github.com/gotd/log/logzap v0.1.1
 	github.com/gotd/td v0.180.0
